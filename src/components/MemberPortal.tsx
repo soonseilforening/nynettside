@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Trophy, Anchor, ClipboardList, FolderArchive, ArrowUpRight, KeyRound } from 'lucide-react';
+import { Trophy, Anchor, ClipboardList, FolderArchive, ArrowUpRight } from 'lucide-react';
 import { quickLinks, externalLinks } from '@/siteConfig';
 
 const iconMap = {
@@ -13,18 +13,7 @@ export default function MemberPortal() {
   return (
     <section id="medlemsportal" className="section-py bg-white scroll-mt-20">
       <div className="container-px mx-auto max-w-7xl">
-        <div className="max-w-2xl mb-10">
-          <span className="inline-flex items-center gap-2 text-sm font-600 uppercase tracking-[0.16em] text-ocean-600">
-            <KeyRound className="h-4 w-4" />
-            Medlemsportal
-          </span>
-          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-700 text-navy-900 tracking-tight">
-            Snarveier for medlemmer
-          </h2>
-          <p className="mt-2 text-slate-600">
-            Direkte tilgang til resultater, havneutleie, vaktlister og dokumenter.
-          </p>
-        </div>
+        <h2 className="sr-only">Snarveier for medlemmer</h2>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickLinks.map((link) => {
