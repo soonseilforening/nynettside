@@ -102,7 +102,8 @@ Nettsidens adresser må legges inn under **Settings → API → CORS origins** p
 |---|---|
 | `https://*.local-credentialless.webcontainer-api.io` | Forhåndsvisning i Bolt (adressen til Bolt-editoren, bolt.new/~/…, virker ikke) |
 | `http://localhost:5173` | Lokal utvikling |
-| Netlify-adressen | Når Netlify er satt opp |
+| `https://soonseilforening.netlify.app` | Netlify-adressen |
+| `https://*--soonseilforening.netlify.app` | Netlifys forhåndsvisninger av pull requests (`deploy-preview-8--soonseilforening.netlify.app` osv.) |
 | `https://www.soonseilforening.no` og `https://soonseilforening.no` | Ved lansering |
 
 Jokertegnet for Bolt lar alle forhåndsvisninger i Bolt lese innholdet. Det er greit fordi datasettet uansett er offentlig. Fjern det når Bolt ikke brukes lenger.
