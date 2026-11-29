@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Wind, CalendarCheck } from 'lucide-react';
+import { Wind, Newspaper } from 'lucide-react';
 import { externalLinks, siteConfig } from '@/siteConfig';
+import WeatherStrip from '@/components/WeatherStrip';
 
 const heroImg = '/hero-seiling.jpg';
 
@@ -19,8 +20,13 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#0C1C8C]/70 to-transparent" />
       </div>
 
+      {/* Værstripe rett under menyen */}
+      <div className="absolute inset-x-0 top-16 sm:top-20 z-10">
+        <WeatherStrip />
+      </div>
+
       {/* Content */}
-      <div className="relative container-px mx-auto max-w-7xl w-full pt-24 pb-16 sm:pt-28 sm:pb-20">
+      <div className="relative container-px mx-auto max-w-7xl w-full pt-36 pb-16 sm:pt-40 sm:pb-20">
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-500 uppercase tracking-[0.16em] text-white backdrop-blur-sm animate-fade-up">
             <span className="h-1.5 w-1.5 rounded-full bg-white/80 animate-pulse" />
@@ -90,12 +96,12 @@ export default function Hero() {
 
       {/* Scroll hint */}
       <a
-        href="#vær"
+        href="#nytt"
         className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-1 text-white/70 hover:text-white transition-colors animate-floaty"
         aria-label="Bla ned"
       >
-        <CalendarCheck className="h-4 w-4" />
-        <span className="text-[11px] uppercase tracking-[0.18em]">Live vær</span>
+        <Newspaper className="h-4 w-4" />
+        <span className="text-[11px] uppercase tracking-[0.18em]">Siste nytt</span>
       </a>
     </section>
   );
