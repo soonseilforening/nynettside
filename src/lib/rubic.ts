@@ -43,6 +43,37 @@ export function fetchRubicActivities(token: string, pageSize = 10): Promise<Rubi
   });
 }
 
+/**
+ * Fetches activities from several Rubic tokens, merges them, removes duplicates
+ * and sorts by date and time. Fails only if every token fails.
+ */
+export async function fetchRubicActivitiesForTokens(
+  tokens: string[],
+  pageSize = 10
+): Promise<RubicActivity[]> {
+  const results = await Promise.allSettled(tokens.map((t) => fetchRubicActivities(t, pageSize)));
+  const ok = results.filter(
+    (r): r is PromiseFulfilledResult<RubicActivity[]> => r.status === 'fulfilled'
+  );
+  if (ok.length === 0) throw new Error('Rubic: all tokens failed');
+
+  const seen = new Set<string>();
+  const merged: RubicActivity[] = [];
+  for (const act of ok.flatMap((r) => r.value)) {
+    const key = act.url || `${act.date}|${act.time}|${act.title}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(act);
+  }
+  merged.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+  return merged.slice(0, pageSize);
+}
+
+function sortKey(a: RubicActivity): string {
+  const [dd, mm, yyyy] = a.date.split('.');
+  return `${yyyy ?? ''}${(mm ?? '').padStart(2, '0')}${(dd ?? '').padStart(2, '0')} ${a.time}`;
+}
+
 function decodeIfEncoded(html: string): string {
   if (/<tr/i.test(html)) return html;
   return new DOMParser().parseFromString(html, 'text/html').documentElement.textContent ?? '';

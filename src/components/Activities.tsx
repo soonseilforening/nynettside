@@ -24,7 +24,7 @@ export default function Activities() {
           {rubicGroups.map((group) => (
             <RubicActivities
               key={group.id}
-              token={group.token}
+              tokens={group.tokens}
               title={group.name}
               pageSize={3}
               variant="compact"

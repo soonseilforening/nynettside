@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Clock, MapPin, AlertCircle, ExternalLink } from 'lucide-react';
-import { fetchRubicActivities, formatRubicDate, type RubicActivity } from '@/lib/rubic';
+import { fetchRubicActivitiesForTokens, formatRubicDate, type RubicActivity } from '@/lib/rubic';
 
 type RubicActivitiesProps = {
-  token: string;
+  tokens: string[];
   title?: string;
   pageSize?: number;
   variant?: 'compact' | 'full';
@@ -12,7 +12,7 @@ type RubicActivitiesProps = {
 };
 
 export default function RubicActivities({
-  token,
+  tokens,
   title,
   pageSize = 10,
   variant = 'full',
@@ -23,10 +23,12 @@ export default function RubicActivities({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const tokenKey = tokens.join(',');
+
   useEffect(() => {
     setLoading(true);
     setError(false);
-    fetchRubicActivities(token, pageSize)
+    fetchRubicActivitiesForTokens(tokenKey.split(','), pageSize)
       .then((data) => {
         setActivities(data);
         setLoading(false);
@@ -35,7 +37,7 @@ export default function RubicActivities({
         setError(true);
         setLoading(false);
       });
-  }, [token, pageSize]);
+  }, [tokenKey, pageSize]);
 
   if (loading) {
     return (
