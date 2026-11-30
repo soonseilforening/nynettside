@@ -84,7 +84,7 @@ export const groups: GroupInfo[] = [
   {
     slug: 'jolle',
     heroImage: '/bilder/grupper/jolle.jpg',
-    heroPosition: '70% 100%',
+    heroPosition: '70% 60%',
     heroAlt: 'Optimistjoller på rekke under trening, med hvite seil og seilnumre',
     name: 'Jolle',
     shortDescription:
