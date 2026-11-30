@@ -1,6 +1,6 @@
 # Rubic – aktiviteter på nettsiden
 
-Sist oppdatert: 24.11.2026
+Sist oppdatert: 30.11.2026
 
 ## Hva det er
 Klubbens aktiviteter registreres i medlemssystemet **Rubic**. Nettsiden henter aktivitetene automatisk. Når en aktivitet legges inn, endres eller slettes i Rubic, vises endringen på nettsiden neste gang siden lastes. Ingenting må oppdateres på selve nettsiden.
@@ -18,10 +18,14 @@ Aktivitetsnavnet lenker til aktiviteten i Rubic, der man melder seg på.
 ## Grupper og token
 Hver gruppe i Rubic har et eget nummer (token). Disse er offentlige og ikke hemmelige.
 
+En gruppe på nettsiden kan ha **flere token**. Da hentes aktivitetene fra alle, slås sammen, dubletter fjernes, og listen sorteres på dato. Feilmelding vises bare hvis ingen av dem svarer.
+
+**Obs:** Hvis et token ikke finnes i Rubic, svarer Rubic med aktivitetene til 47373 (Soon Seilforening). Et feilskrevet token gir altså ikke feilmelding, men klubbens aktiviteter i feil gruppe.
+
 | id | Navn | Token | Vises på gruppeside |
 |---|---|---|---|
 | `klubb` | Seilforeningen | 47373 | (bare forsiden) |
-| `jolle` | Jolle | 47678 | Jolle |
+| `jolle` | Jolle | 47678, 64229, 47687 | Jolle |
 | `ladies` | Ladies Sailing | 47681 | Ladies Sailing |
 | `kjolbat` | Kjølbåt | 47679 | Kjølbåt/Sportsbåt |
 | `sportsbat` | Sportsbåt | 47680 | Kjølbåt/Sportsbåt |
@@ -29,7 +33,7 @@ Hver gruppe i Rubic har et eget nummer (token). Disse er offentlige og ikke hemm
 **Drake** har ikke eget token i Rubic. Drake-siden viser derfor en kort tekst med lenke til forsiden i stedet for en aktivitetsliste.
 
 ## Filer i koden
-- `src/config/rubicGroups.ts` – listen over grupper og token. Det er den eneste filen som inneholder token.
+- `src/config/rubicGroups.ts` – listen over grupper og token (feltet `tokens` er en liste). Det er den eneste filen som inneholder token.
 - `src/lib/rubic.ts` – henter og tolker dataene fra Rubic.
 - `src/components/RubicActivities.tsx` – viser listen (`compact` eller `full`).
 - Gruppesidenes konfigurasjon har feltet `rubicGroupIds`, som sier hvilke Rubic-grupper hver side skal vise.
@@ -37,9 +41,11 @@ Hver gruppe i Rubic har et eget nummer (token). Disse er offentlige og ikke hemm
 ## Slik gjør du vanlige endringer
 **Legge til en ny gruppe (eller gi Drake et token):**
 1. Finn gruppens token i Rubic (samme nummer som brukes i Rubics embed-kode, `data-rToken`).
-2. Legg til en linje i `src/config/rubicGroups.ts`, for eksempel `{ id: "drake", name: "Drake", token: "12345" }`.
+2. Legg til en linje i `src/config/rubicGroups.ts`, for eksempel `{ id: "drake", name: "Drake", tokens: ["12345"] }`.
 3. Legg id-en inn i `rubicGroupIds` for riktig gruppeside, for eksempel `drake → ["drake"]`.
 4. Gruppen kommer automatisk med på forsiden.
+
+**Legge til et ekstra token i en eksisterende gruppe:** legg nummeret til i gruppens `tokens`-liste, for eksempel `tokens: ["47678", "64229"]`.
 
 **Endre antall aktiviteter:** endre `pageSize` der komponenten brukes (forsiden: 3, gruppesider: 10).
 

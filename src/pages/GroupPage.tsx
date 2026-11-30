@@ -121,7 +121,7 @@ export default function GroupPage() {
                     return (
                       <RubicActivities
                         key={rubicId}
-                        token={rubicGroup.token}
+                        tokens={rubicGroup.tokens}
                         title={rubicGroup.name}
                         variant="full"
                         pageSize={10}
