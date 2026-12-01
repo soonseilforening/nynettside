@@ -41,14 +41,19 @@ Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnear
 ## Supabase
 - Prosjekt: `soonseilforening` (eies av kontoret@soonsf.no), region i EU.
 - Tabell: `rental_requests`, opprettet med `docs/sql/rental_requests.sql`.
-- Row Level Security er på uten policyer. Bare Netlify-funksjonen, med service role-nøkkelen, kan lese og skrive.
+- Row Level Security er på. Tilgangene er satt så smalt som mulig (se `docs/sql/rental_requests.sql`):
+  - `anon` (publishable-nøkkelen) kan **bare legge inn** nye forespørsler. Den kan ikke lese, endre eller slette. Det er denne utleieskjemaet bruker, så en lekket nøkkel kan ikke brukes til å hente ut leietakerdata.
+  - `service_role` (secret-nøkkelen) kan **bare lese**. Den brukes av keepalive-funksjonen, og senere av synkroniseringen mot Google Sheet.
+- Skjemaet bruker `Prefer: return=minimal`, så lagringen ber ikke om raden tilbake. Det må det fortsette med, ellers krever lagringen lesetilgang.
 - Gratisprosjekter settes på pause etter en uke uten aktivitet. `netlify/functions/supabase-keepalive.mts` gjør et lite oppslag hver uke for å hindre det.
+- Feilsøking: Supabase → Logs → API Gateway viser hver forespørsel. `42501 permission denied for table` betyr at rollen mangler tilgang (grant). Sjekk med spørringen nederst i `docs/sql/rental_requests.sql`.
 
 ## Miljøvariabler i Netlify (alle som Secret)
 | Navn | Hvor du finner verdien |
 |---|---|
 | `SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL (`https://<id>.supabase.co`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → *Secret keys* (`sb_secret_…`). Eldre prosjekter: fanen *Legacy API keys* → `service_role` |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → *Publishable key* (`sb_publishable_…`). Brukes av utleieskjemaet |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → *Secret keys* (`sb_secret_…`). Eldre prosjekter: fanen *Legacy API keys* → `service_role`. Brukes bare av keepalive |
 | `APPS_SCRIPT_URL` | Apps Script → Implementer → Administrer implementeringer → Nettapp-URL |
 | `APPS_SCRIPT_SECRET` | En lang tilfeldig tekst. Samme verdi som skriptegenskapen `NETTSIDE_SECRET` i Apps Script |
 

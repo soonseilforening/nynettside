@@ -77,10 +77,10 @@ type CleanRequest = {
 
 async function saveToSupabase(r: CleanRequest): Promise<boolean> {
   const url = Netlify.env.get('SUPABASE_URL');
-  const key = Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  // Publishable-nøkkelen (rollen anon) kan bare legge inn nye forespørsler, ikke lese dem. Se docs/utleie.md.
   const key = Netlify.env.get('SUPABASE_PUBLISHABLE_KEY');
   if (!url || !key) {
-    console.warn('Supabase er ikke satt opp (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY mangler)');
+    console.warn('Supabase er ikke satt opp (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY mangler)');
     return false;
   }
   try {
