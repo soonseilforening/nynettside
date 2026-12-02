@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Wind, Newspaper } from 'lucide-react';
-import { externalLinks, siteConfig } from '@/siteConfig';
+import { Newspaper } from 'lucide-react';
+import { siteConfig } from '@/siteConfig';
 import WeatherStrip from '@/components/WeatherStrip';
 
 const heroImg = '/hero-seiling.jpg';
@@ -64,15 +64,6 @@ export default function Hero() {
             >
               Se seilkurs
             </Link>
-            <a
-              href={externalLinks.weatherYr}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-base font-600 text-white backdrop-blur-sm hover:bg-white/20 hover:border-white/50 transition-all duration-200"
-            >
-              <Wind className="h-5 w-5" />
-              Se værvarsel
-            </a>
           </div>
 
           {/* Quick stat strip */}
