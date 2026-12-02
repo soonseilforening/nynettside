@@ -53,8 +53,19 @@ flowchart TB
 |---|---|
 | Bolt.new | Bygde første versjon av nettsiden (avsluttet 23.11.2026). Videre endringer gjøres av Claude direkte i GitHub |
 | GitHub | Eneste sted koden ligger. Organisasjonen `soonseilforening` eier repoet `nynettside`, som er offentlig. Endringer gjøres i egne grener og slås sammen via pull request |
-| Netlify | Bygger og publiserer nettsiden automatisk ved hver commit til `main`. Prosjekt `soonseilforening` → https://soonseilforening.netlify.app. Innstillinger i `netlify.toml`, miljøvariabler i Netlify. Eies av kontoret@soonsf.no (gratisplan) |
+| Netlify | Bygger og publiserer nettsiden automatisk ved hver commit til `main`. Prosjekt `soonseilforening` → https://soonseilforening.netlify.app. Innstillinger i `netlify.toml`, miljøvariabler i Netlify. Eies av kontoret@soonsf.no (Personal-plan, 9 USD/mnd, fra desember 2026) |
 | soonseilforening.no | Domenet pekes til Netlify først ved lansering. Wix-siden er i drift fram til da |
+
+### Arbeidsflyt: `utvikling` og `main`
+
+Netlify tar betalt i credits. Hver publisering til `main` (produksjon) koster 15 credits, mens forhåndsvisninger er gratis. Derfor jobber vi slik:
+
+1. Alt arbeid gjøres på branchen `utvikling`.
+2. Det står alltid åpen én pull request (utkast) fra `utvikling` til `main`, kalt «Neste publisering». Netlify lager en gratis forhåndsvisning hver gang `utvikling` endres. Lenken står i pull requesten (`deploy-preview-<nummer>--soonseilforening.netlify.app`). Test og vis fram derfra.
+3. Når endringene skal ut, merges pull requesten. Det koster 15 credits uansett hvor mange endringer den inneholder. Etterpå åpnes en ny «Neste publisering».
+4. Ikke commit direkte til `main`, og ikke trykk «Deploy project» i Netlify uten grunn. Begge deler koster credits.
+
+Unntak: Hvis noe er i stykker på den publiserte siden, kan en liten retting gå rett til `main` via pull request.
 
 ### 3. Data og innhold
 
