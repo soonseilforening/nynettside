@@ -37,7 +37,7 @@ Status 26.11: Gruppesidene har tekster og toppbilder (flettet inn i `main`). Det
 
 ## Saker til styremøtet 9.12
 - Godkjenning av nettsiden og dato for lansering (flytting av domenet fra Wix).
-- Netlify gratis med offentlig kode, eller Pro (20 USD/mnd) med privat kode.
+- Netlify: Nettsideansvarlig har valgt Personal-planen (9 USD/mnd) fordi gratisplanen ikke holder. Spørsmålet om privat kode (Pro, 20 USD/mnd) står fortsatt åpent.
 - Hvem i styret skal kunne skrive nyheter i Sanity.
 - Gruppelederne går gjennom tekstene til sin gruppe.
 - Neste fase: bookingløsningen for utleie.

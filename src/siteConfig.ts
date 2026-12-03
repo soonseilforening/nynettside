@@ -19,7 +19,7 @@ export const externalLinks = {
     'https://app.rubic.no/Account/Signup?organizationID=47373',
   manage2sail: 'https://www.manage2sail.com/',
   weatherWindy: 'https://www.windy.com/?59.524,10.687,10',
-  weatherYr: 'https://www.yr.no/nb/v%C3%A6rvarsel/grafikk/1-9205/Son',
+  weatherYr: 'https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/1-60234/Norge/Akershus/Vestby/Son',
 };
 
 export type NavLink = {
