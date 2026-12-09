@@ -45,7 +45,7 @@ Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnear
   - `anon` (publishable-nøkkelen) kan **bare legge inn** nye forespørsler. Den kan ikke lese, endre eller slette. Det er denne utleieskjemaet bruker, så en lekket nøkkel kan ikke brukes til å hente ut leietakerdata.
   - `service_role` (secret-nøkkelen) kan **bare lese**. Den brukes av keepalive-funksjonen, og senere av synkroniseringen mot Google Sheet.
 - Skjemaet bruker `Prefer: return=minimal`, så lagringen ber ikke om raden tilbake. Det må det fortsette med, ellers krever lagringen lesetilgang.
-- Gratisprosjekter settes på pause etter en uke uten aktivitet. `netlify/functions/supabase-keepalive.mts` gjør et lite oppslag hver uke for å hindre det.
+- Gratisprosjekter settes på pause etter en uke uten aktivitet. `netlify/functions/supabase-keepalive.mts` gjør et lite oppslag hver dag for å hindre det. Én gang i uken var ikke nok (prosjektet ble satt på pause 9.12.2026).
 - Feilsøking: Supabase → Logs → API Gateway viser hver forespørsel. `42501 permission denied for table` betyr at rollen mangler tilgang (grant). Sjekk med spørringen nederst i `docs/sql/rental_requests.sql`.
 
 ## Miljøvariabler i Netlify (alle som Secret)

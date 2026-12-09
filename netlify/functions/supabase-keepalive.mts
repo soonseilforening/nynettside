@@ -1,8 +1,8 @@
 // Supabase setter gratisprosjekter på pause etter en uke uten aktivitet.
-// Denne funksjonen kjører automatisk én gang i uken og gjør et lite oppslag,
+// Denne funksjonen kjører automatisk hver dag og gjør et lite oppslag,
 // slik at utleieskjemaet alltid virker. Se docs/utleie.md.
 
-export const config = { schedule: '@weekly' };
+export const config = { schedule: '@daily' };
 
 export default async () => {
   const url = Netlify.env.get('SUPABASE_URL');
