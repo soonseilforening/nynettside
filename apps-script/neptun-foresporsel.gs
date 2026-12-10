@@ -171,6 +171,26 @@ function hentArk() {
   return SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
 }
 
+/**
+ * Legger en ny rad rett under den siste raden som har noe i kolonne A (Mottatt i ark).
+ * appendRow kan ikke brukes: den legger raden under den siste raden med innhold i NOEN kolonne,
+ * og avkrysningsbokser (kolonne S) teller som innhold helt ned. Da havner nye rader langt nede.
+ */
+function leggTilRad(sheet, verdier) {
+  var kolonneA = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
+  var sist = 0;
+  for (var i = kolonneA.length - 1; i >= 0; i--) {
+    if (kolonneA[i][0] !== '' && kolonneA[i][0] !== null) {
+      sist = i + 1;
+      break;
+    }
+  }
+  var radnr = sist + 1;
+  if (radnr > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
+  sheet.getRange(radnr, 1, 1, verdier.length).setValues([verdier]);
+  return radnr;
+}
+
 function svar(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -230,7 +250,7 @@ function doPost(e) {
     }
 
     // Nettsiden stopper datoer som allerede er opptatt. Endelig sjekk skjer når admin kjører «Sjekk og oppdater status».
-    hentArk().appendRow([
+    leggTilRad(hentArk(), [
       new Date(), rad.dato, rad.navn, rad.adresse, rad.epost, rad.telefon,
       rad.formal, rad.deltakere, rad.medlem, 'Ny', '', rad.leietype, rad.tilDato,
     ]);
@@ -248,7 +268,7 @@ function doPost(e) {
 
     return svar({ status: 'suksess' });
   } catch (error) {
-    hentArk().appendRow([new Date(), 'FEIL', error.toString()]);
+    leggTilRad(hentArk(), [new Date(), 'FEIL', error.toString()]);
     return svar({ status: 'feil', message: error.toString() });
   }
 }
