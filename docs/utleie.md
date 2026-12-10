@@ -136,6 +136,24 @@ Etter endring av miljøvariabler må siden bygges på nytt (Deploys → Trigger 
 - Opplysningene skal slettes når leieforholdet og faktureringen er avsluttet. Rutine for sletting avtales i styret.
 - Skjemaet har et skjult felt (honeypot) som stopper enkle spam-roboter.
 
+## Testing uten å sende e-post til kunder
+
+Skriptet har **testmodus**, og den er på helt til skriptegenskapen `TESTMODUS` settes til `av`. I testmodus går *all* e-post, også varsler til admin, bare til adressen i `TEST_EPOST`, med opprinnelig mottaker i emnet («[TEST – skulle gått til …]»). Mangler `TEST_EPOST`, sendes ingenting. Menyen heter **Neptun (TESTMODUS)** så lenge testmodus er på.
+
+Første gang automatikken slås på, merkes alle rader som allerede har status Avbestilt eller Avlyst med «Før nytt system» i kolonne O. De får aldri e-post om avbestilling.
+
+Testmodus hindrer e-post, men statuser i arket endres fortsatt. Kjører du «Sjekk og oppdater status» i det ekte arket mens det ligger ekte forespørsler med status *Ny*, blir de satt til Reservert uten at kunden får svar. Test derfor i en kopi:
+
+1. **Lag en kopi av regnearket:** *Fil* → *Lag en kopi*. Skriptet blir med i kopien.
+2. **Skriptegenskaper i kopien:** `SHEET_ID` = kopiens ID (den lange koden i adressen mellom `/d/` og `/edit`), `NETTSIDE_SECRET` = en ny tilfeldig tekst, `TEST_EPOST` = din egen adresse, og `UTLEIEKALENDER_ID` = en egen **testkalender** (lag en ny kalender i Google Kalender). Ikke sett `TESTMODUS`.
+3. **Implementer kopien som nettapp:** *Implementer* → *Ny implementering* → *Nettapp*, *Utfør som: meg*, *Hvem har tilgang: Alle*. Kopier nettapp-URL-en.
+4. **Pek forhåndsvisningen mot kopien:** Netlify → *Project configuration* → *Environment variables*. Endre `APPS_SCRIPT_URL` og `APPS_SCRIPT_SECRET`, og gi dem egne verdier for *Deploy Previews* (kopiens URL og den nye nøkkelen). *Production* skal beholde de ekte verdiene. Bygg forhåndsvisningen på nytt.
+5. **Test i forhåndsvisningen** av «Neste publisering»: send forespørsler, sett statuser, avbestill og prøv foreningsarrangement. All e-post kommer til deg, og ingenting skjer i det ekte arket eller kalenderen.
+
+Forespørsler fra forhåndsvisningen lagres også i Supabase, i den samme tabellen som de ekte. Det gjør ikke noe, men de kan slettes etterpå i Supabase → Table Editor.
+
+**Ta i bruk i det ekte arket** når testen er godkjent: lim inn skriptet, sett `UTLEIEKALENDER_ID` og `TEST_EPOST`, og kjør **Neptun → Slå på automatisk kalender (én gang)**. Kontroller at gamle avbestillinger er merket, og sett `TESTMODUS` = `av` til slutt. Fjern verdiene for *Deploy Previews* i Netlify, eller la dem stå og bruk kopien til senere tester.
+
 ## Feilsøking
 - **Kalenderen i skjemaet vises ikke:** `/api/ledighet` fikk ikke svar fra regnearket. Skjemaet virker likevel, og admin sjekker ledigheten manuelt. Se Netlify → Logs → Functions → `utleie-ledighet`. Vanlig årsak: skriptet er ikke implementert som ny versjon etter at det ble endret.
 - **En dato vises ikke som opptatt:** sjekk at status er nøyaktig *Reservert* eller *Godkjent*, og at datoene står i kolonne B og M. Nettsiden kan være opptil et par minutter bak arket.

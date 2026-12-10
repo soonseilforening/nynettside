@@ -21,10 +21,17 @@
  *  UTLEIEKALENDER_ID   Kalender-ID til utleiekalenderen (Google Kalender → Innstillinger for kalenderen
  *                      → Integrer kalender → Kalender-ID). Mangler den, oppdateres ingen kalender.
  *
+ *  TESTMODUS           «av» = e-post sendes som vanlig. Alt annet (også tom) = testmodus: all e-post
+ *                      går bare til TEST_EPOST. Se sendEpost.
+ *  TEST_EPOST          Adressen som får all e-post i testmodus.
+ *  KLARGJORT           Settes av skriptet første gang. Ikke rør.
+ *  SHEET_ID            Bare i en testkopi: ID-en til kopien. Mangler den, brukes det ekte regnearket.
+ *
  * Første gang: velg Neptun → Slå på automatisk kalender én gang og godkjenn tilgangen.
  */
 
-var SHEET_ID = '1zM-yr03H1kWHxnGNC2DznF36az6hvbSe-oIC5u_A2m4';
+// Regnearket skriptet jobber mot. I en testkopi settes skriptegenskapen SHEET_ID til kopiens ID.
+var SHEET_ID = PropertiesService.getScriptProperties().getProperty('SHEET_ID') || '1zM-yr03H1kWHxnGNC2DznF36az6hvbSe-oIC5u_A2m4';
 var SHEET_NAME = 'Ark 1';
 var ADMIN_EPOST = 'kontoret@soonseilforening.no'; // Midlertidig: soonsf.no går til Office 365 til Google Workspace er i full drift
 var BCC_EPOST = 'kontoret@soonsf.no';
@@ -50,6 +57,70 @@ function erForeningsarrangement(rad) {
   var v = rad[KOL_FORENINGSARRANGEMENT - 1];
   if (v === true) return true;
   return ['true', 'ja', 'x'].indexOf(String(v || '').trim().toLowerCase()) !== -1;
+}
+
+/* ---------- E-post og testmodus ----------
+ * All e-post går gjennom sendTilKunde og sendTilAdmin.
+ * Testmodus er PÅ med mindre skriptegenskapen TESTMODUS er satt til «av».
+ * I testmodus sendes ALL e-post (også til admin) bare til TEST_EPOST, med opprinnelig mottaker i emnet.
+ * Mangler TEST_EPOST, sendes ingenting. E-posten logges bare (Apps Script → Kjøringer).
+ */
+function iTestmodus() {
+  var v = String(PropertiesService.getScriptProperties().getProperty('TESTMODUS') || '').trim().toLowerCase();
+  return v !== 'av';
+}
+
+function sendEpost(til, tittel, tekst, kunde) {
+  if (iTestmodus()) {
+    var testEpost = PropertiesService.getScriptProperties().getProperty('TEST_EPOST');
+    var testTittel = '[TEST – skulle gått til ' + til + '] ' + tittel;
+    if (!testEpost) {
+      Logger.log('TESTMODUS, ikke sendt: ' + testTittel + '\n' + tekst);
+      return;
+    }
+    MailApp.sendEmail(testEpost, testTittel, tekst);
+    return;
+  }
+  if (!kunde) {
+    MailApp.sendEmail(til, tittel, tekst);
+    return;
+  }
+  try {
+    GmailApp.sendEmail(til, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });
+  } catch (feil) {
+    // Hvis aliaset ikke er verifisert i Gmail ennå, sendes fra standardadressen
+    GmailApp.sendEmail(til, tittel, tekst, { bcc: BCC_EPOST });
+  }
+}
+
+function sendTilKunde(til, tittel, tekst) {
+  sendEpost(til, tittel, tekst, true);
+}
+
+function sendTilAdmin(tittel, tekst) {
+  sendEpost(ADMIN_EPOST, tittel, tekst, false);
+}
+
+/**
+ * Kjøres automatisk første gang automatikken slås på (installerTriggere), og aldri igjen.
+ * Rader som allerede har status Avbestilt eller Avlyst fra før, merkes som behandlet i kolonne O,
+ * så de ikke får e-post om avbestilling når det nye systemet tas i bruk.
+ */
+function klargjorEksisterendeRader() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('KLARGJORT')) return 0;
+  var sheet = hentArk();
+  var data = sheet.getDataRange().getValues();
+  var antall = 0;
+  for (var i = 1; i < data.length; i++) {
+    var status = String(data[i][KOL_STATUS - 1] || '').trim().toLowerCase();
+    if ((status === 'avbestilt' || status === 'avlyst') && !data[i][KOL_AVBESTILT_DATO - 1]) {
+      sheet.getRange(i + 1, KOL_AVBESTILT_DATO).setValue('Før nytt system');
+      antall++;
+    }
+  }
+  props.setProperty('KLARGJORT', new Date().toISOString());
+  return antall;
 }
 
 // Avbestillingsregler. Samme regler står på nettsiden (src/siteConfig.ts, venueInfo.cancellation).
@@ -127,8 +198,7 @@ function doPost(e) {
     ]);
 
     var periode = rad.tilDato && rad.tilDato !== rad.dato ? rad.dato + ' – ' + rad.tilDato : rad.dato;
-    MailApp.sendEmail(
-      ADMIN_EPOST,
+    sendTilAdmin(
       'NY UTLEIEFORESPØRSEL: ' + rad.navn + ' (' + periode + ')',
       'En ny forespørsel om leie av Neptun har kommet inn.\n\n' +
         'Periode: ' + periode + '\n' +
@@ -168,7 +238,7 @@ function opptattePerioder() {
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Neptun')
+    .createMenu(iTestmodus() ? 'Neptun (TESTMODUS)' : 'Neptun')
     .addItem('Sjekk og oppdater status', 'behandleNyeForesporsler')
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
     .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
@@ -233,13 +303,7 @@ function behandleNyeForesporsler() {
     sheet.getRange(i + 1, 11).setValue(referanse);
 
     if (epost && !forening) {
-      var tittel = 'Forespørsel om leie. REF: ' + referanse;
-      try {
-        GmailApp.sendEmail(epost, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });
-      } catch (feil) {
-        // Hvis aliaset ikke er verifisert i Gmail ennå, sendes fra standardadressen
-        GmailApp.sendEmail(epost, tittel, tekst, { bcc: BCC_EPOST });
-      }
+      sendTilKunde(epost, 'Forespørsel om leie. REF: ' + referanse, tekst);
     }
   }
 
@@ -278,6 +342,9 @@ function synkroniserKalender() {
       var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
       var p = periode(rad, tz);
       var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
+
+      // Gamle perioder (sluttet før i dag) får ingen ny hendelse. Eksisterende hendelser beholdes som de er.
+      if (sperrer && gyldigPeriode && !hendelse && p.til < Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) continue;
 
       if (!sperrer || !gyldigPeriode) {
         if (hendelse) hendelse.deleteEvent();
@@ -350,10 +417,15 @@ function installerTriggere() {
     var f = t.getHandlerFunction();
     if (f === 'vedRedigering' || f === 'synkroniserKalender' || f === 'timeligOppdatering') ScriptApp.deleteTrigger(t);
   });
+  var merket = klargjorEksisterendeRader(); // Bare første gang: gamle avbestillinger får ingen e-post
   ScriptApp.newTrigger('vedRedigering').forSpreadsheet(SHEET_ID).onEdit().create();
   ScriptApp.newTrigger('timeligOppdatering').timeBased().everyHours(1).create();
   synkroniserKalender();
-  SpreadsheetApp.getUi().alert('Automatisk oppdatering av utleiekalender og avbestillinger er slått på.');
+  SpreadsheetApp.getUi().alert(
+    'Automatisk oppdatering av utleiekalender og avbestillinger er slått på.' +
+      (merket ? '\n\n' + merket + ' gamle avbestillinger er merket som behandlet og får ingen e-post.' : '') +
+      (iTestmodus() ? '\n\nTESTMODUS er på: all e-post går bare til TEST_EPOST.' : '')
+  );
 }
 
 // Kjøres automatisk ved endring i arket. Behandler avbestillinger og oppdaterer kalenderen
@@ -388,6 +460,8 @@ function timeligOppdatering() {
  * Datoen frigjøres og kalenderhendelsen slettes av synkroniserKalender (begge statuser sperrer ikke).
  */
 function behandleAvbestillinger() {
+  // Sikring: gamle avbestillinger skal merkes før noe sendes (skjer i installerTriggere)
+  if (!PropertiesService.getScriptProperties().getProperty('KLARGJORT')) klargjorEksisterendeRader();
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
@@ -444,11 +518,7 @@ function sendAvbestillingsEpost(rad, p, status, refusjon) {
   tekst += SIGNATUR;
 
   var tittel = (status === 'avlyst' ? 'Avlysning av leie' : 'Avbestilling av leie') + (referanse ? '. REF: ' + referanse : '');
-  try {
-    GmailApp.sendEmail(epost, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });
-  } catch (feil) {
-    GmailApp.sendEmail(epost, tittel, tekst, { bcc: BCC_EPOST });
-  }
+  sendTilKunde(epost, tittel, tekst);
 }
 
 // Sier fra til admin hvis noen står på venteliste for en periode som overlapper den som ble ledig.
@@ -464,8 +534,7 @@ function varsleOmVenteliste(data, ledigRad, p, tz) {
     }
   }
   if (!venteliste.length) return;
-  MailApp.sendEmail(
-    ADMIN_EPOST,
+  sendTilAdmin(
     'Neptun ledig: ' + venteliste.length + ' på venteliste (' + p.fra + ')',
     'Perioden ' + p.fra + (p.til !== p.fra ? ' – ' + p.til : '') + ' er blitt ledig etter en avbestilling.\n\n' +
       'Disse står på venteliste (eldste først):\n' + venteliste.join('\n') + '\n\n' +
