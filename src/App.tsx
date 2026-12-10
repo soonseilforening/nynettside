@@ -5,6 +5,7 @@ import HomePage from '@/pages/HomePage';
 import ActivitiesPage from '@/pages/ActivitiesPage';
 import CoursesPage from '@/pages/CoursesPage';
 import RentalPage from '@/pages/RentalPage';
+import RentalAcceptPage from '@/pages/RentalAcceptPage';
 import GuestBerthPage from '@/pages/GuestBerthPage';
 import MembershipPage from '@/pages/MembershipPage';
 import NewsPage from '@/pages/NewsPage';
@@ -25,6 +26,7 @@ function App() {
             <Route path="/aktiviteter" element={<ActivitiesPage />} />
             <Route path="/aktiviteter/seilkurs" element={<CoursesPage />} />
             <Route path="/utleielokale" element={<RentalPage />} />
+            <Route path="/utleielokale/godta" element={<RentalAcceptPage />} />
             <Route path="/gjestebrygge" element={<GuestBerthPage />} />
             <Route path="/medlemskap" element={<MembershipPage />} />
             <Route path="/nyheter" element={<NewsPage />} />

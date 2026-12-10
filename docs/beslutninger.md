@@ -4,6 +4,9 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-10 | Kunden godtar leiekontrakten med en lenke i e-posten. Godkjenningen regnes som signatur, og kontrakten har fått punkt 11 om dette | Enklest for kunden og admin, og ingen kostnad. Valgt av nettsideansvarlig |
+| 2026-12-10 | Standardprisen fylles inn automatisk når status er Reservert eller Godkjent. Medlemsrabatt trekkes fra for hånd | Skriptet kan ikke vite om et arrangement er privat |
+| 2026-12-10 | Kontrakten sendes når admin velger «Send kontrakt», ikke automatisk ved Godkjent | Admin får kontrollere pris og særavtaler først |
 | 2026-12-10 | Foreningens egne arrangementer i Neptun markeres med en avkrysningsboks (kolonne S, «Foreningsarrangement») i regnearket. De har ingen pris, kontrakt, faktura eller e-post til leietaker | Skiller tydelig mellom foreningens egen bruk og medlemsrabatt ved privat leie. Admin legger dem inn selv |
 | 2026-12-10 | Ingen depositum ved leie av Neptun foreløpig | Oppgitt av nettsideansvarlig |
 | 2026-12-10 | Ny kontraktsmal for Neptun med variabler fra regnearket. Vilkårene er uendret | Penere og kan fylles ut automatisk |

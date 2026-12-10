@@ -11,9 +11,13 @@
  *  Q Pris            R Spesiell avtale     (brukes i kontrakten)
  *  S Foreningsarrangement (avkrysningsboks): lokalet brukes av foreningen selv. Ingen leie, kontrakt,
  *    faktura eller e-post til leietaker. Har ingenting med medlemsrabatt å gjøre.
+ *  T Kontrakt sendt  U Godtatt   V Kontrakt-nøkkel (ikke rør)   W Kontrakt (lenke til PDF)
  *
- * Status: Ny → Reservert / Venteliste → Godkjent. «Ledig» brukes av admin ved behov.
- * Reservert og Godkjent sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
+ * Kontrakt: admin velger raden og Neptun → Send kontrakt (valgt rad). Kunden godtar via lenken i e-posten,
+ * og status blir Signert. Se «Kontrakt» nederst i skriptet og docs/utleie.md.
+ *
+ * Status: Ny → Reservert / Venteliste → Godkjent → Signert. «Ledig» brukes av admin ved behov.
+ * Reservert, Godkjent og Signert sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
  * Avbestilt (kunden avbestiller) og Avlyst (foreningen avlyser) frigjør datoen og sender e-post til kunden.
  *
  * Skriptegenskaper (Prosjektinnstillinger → Skriptegenskaper), aldri i koden:
@@ -26,6 +30,10 @@
  *  TEST_EPOST          Adressen som får all e-post i testmodus.
  *  KLARGJORT           Settes av skriptet første gang. Ikke rør.
  *  SHEET_ID            Bare i en testkopi: ID-en til kopien. Mangler den, brukes det ekte regnearket.
+ *  KONTRAKTSMAL_ID     ID-en til kontraktsmalen (Google-dokument) i Google Disk.
+ *  KONTRAKT_MAPPE_ID   Mappen i Google Disk der kontrakt-PDF-ene lagres.
+ *  UTLEIER_NAVN        Navnet som står som utleier i kontrakten.
+ *  NETTSIDE_URL        Adressen til nettsiden, uten / til slutt (lenken kunden godtar kontrakten på).
  *
  * Første gang: velg Neptun → Slå på automatisk kalender én gang og godkjenn tilgangen.
  */
@@ -39,7 +47,7 @@ var AVSENDER_ALIAS = 'utleie@soonseilforening.no';
 var SIGNATUR = '\n\nVennlig hilsen\nUtleieansvarlig\nSoon Seilforening';
 
 // Statuser som sperrer en dato for andre leietakere
-var SPERRENDE_STATUSER = ['reservert', 'godkjent'];
+var SPERRENDE_STATUSER = ['reservert', 'godkjent', 'signert'];
 
 // Kolonnenumre (1 = A)
 var KOL_FRA = 2;
@@ -51,6 +59,20 @@ var KOL_REFUSJON = 16;
 var KOL_PRIS = 17;
 var KOL_SPESIELL_AVTALE = 18;
 var KOL_FORENINGSARRANGEMENT = 19;
+var KOL_KONTRAKT_SENDT = 20;
+var KOL_GODTATT = 21;
+var KOL_KONTRAKT_NOKKEL = 22;
+var KOL_KONTRAKT_LENKE = 23;
+
+// Standardpriser per leietype. Samme priser som src/lib/rental.ts. Endres prisene, må begge oppdateres.
+// Medlemsrabatt (privat arrangement) trekkes fra for hånd i kolonne Q.
+var PRISER = {
+  'ukedag, hel dag': 5800,
+  'ukedag, halv dag (uten kjøkken)': 3900,
+  'helg, 1 dag': 8400,
+  'helg, 2 dager': 11000,
+  'helg, 3 dager': 13600,
+};
 
 // Er raden et foreningsarrangement? Godtar avkrysningsboks (TRUE) og skrevet «true», «ja» eller «x».
 function erForeningsarrangement(rad) {
@@ -70,7 +92,8 @@ function iTestmodus() {
   return v !== 'av';
 }
 
-function sendEpost(til, tittel, tekst, kunde) {
+function sendEpost(til, tittel, tekst, kunde, vedlegg) {
+  var ekstra = vedlegg ? { attachments: vedlegg } : {};
   if (iTestmodus()) {
     var testEpost = PropertiesService.getScriptProperties().getProperty('TEST_EPOST');
     var testTittel = '[TEST – skulle gått til ' + til + '] ' + tittel;
@@ -78,23 +101,23 @@ function sendEpost(til, tittel, tekst, kunde) {
       Logger.log('TESTMODUS, ikke sendt: ' + testTittel + '\n' + tekst);
       return;
     }
-    MailApp.sendEmail(testEpost, testTittel, tekst);
+    MailApp.sendEmail(testEpost, testTittel, tekst, ekstra);
     return;
   }
   if (!kunde) {
-    MailApp.sendEmail(til, tittel, tekst);
+    MailApp.sendEmail(til, tittel, tekst, ekstra);
     return;
   }
   try {
-    GmailApp.sendEmail(til, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });
+    GmailApp.sendEmail(til, tittel, tekst, Object.assign({ from: AVSENDER_ALIAS, bcc: BCC_EPOST }, ekstra));
   } catch (feil) {
     // Hvis aliaset ikke er verifisert i Gmail ennå, sendes fra standardadressen
-    GmailApp.sendEmail(til, tittel, tekst, { bcc: BCC_EPOST });
+    GmailApp.sendEmail(til, tittel, tekst, Object.assign({ bcc: BCC_EPOST }, ekstra));
   }
 }
 
-function sendTilKunde(til, tittel, tekst) {
-  sendEpost(til, tittel, tekst, true);
+function sendTilKunde(til, tittel, tekst, vedlegg) {
+  sendEpost(til, tittel, tekst, true, vedlegg);
 }
 
 function sendTilAdmin(tittel, tekst) {
@@ -159,6 +182,9 @@ function doPost(e) {
       if (json.action === 'ledighet') {
         return svar({ status: 'suksess', opptatt: opptattePerioder() });
       }
+      // Kunden åpner lenken for å godta kontrakten (via Netlify-funksjonen /api/utleie-godta)
+      if (json.action === 'kontraktinfo') return svar(kontraktInfo(json.ref, json.token));
+      if (json.action === 'godta') return svar(godtaKontrakt(json.ref, json.token));
       rad = {
         dato: json.startDate || '',
         tilDato: json.endDate || '',
@@ -242,6 +268,7 @@ function onOpen() {
     .addItem('Sjekk og oppdater status', 'behandleNyeForesporsler')
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
     .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
+    .addItem('Send kontrakt (valgt rad)', 'sendKontraktValgtRad')
     .addSeparator()
     .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
     .addToUi();
@@ -317,6 +344,18 @@ function behandleNyeForesporsler() {
  * Kalender-ID-en til hver hendelse lagres i kolonne N, så skriptet finner den igjen.
  */
 function synkroniserKalender() {
+  // Hindrer at to kjøringer samtidig lager doble hendelser
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    synkroniserKalenderUtenLaas();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Selve synkroniseringen. Kalles bare når låsen allerede er tatt (synkroniserKalender, godtaKontrakt).
+function synkroniserKalenderUtenLaas() {
   var kalenderId = PropertiesService.getScriptProperties().getProperty('UTLEIEKALENDER_ID');
   if (!kalenderId) {
     Logger.log('UTLEIEKALENDER_ID mangler i skriptegenskapene. Kalenderen oppdateres ikke.');
@@ -325,53 +364,46 @@ function synkroniserKalender() {
   var kalender = CalendarApp.getCalendarById(kalenderId);
   if (!kalender) throw new Error('Fant ikke utleiekalenderen. Sjekk UTLEIEKALENDER_ID og at kontoen har tilgang.');
 
-  // Hindrer at to kjøringer samtidig lager doble hendelser
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(30000)) return;
-  try {
-    var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
-    var sheet = spreadsheet.getSheetByName(SHEET_NAME);
-    var data = sheet.getDataRange().getValues();
-    var tz = spreadsheet.getSpreadsheetTimeZone();
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  var data = sheet.getDataRange().getValues();
+  var tz = spreadsheet.getSpreadsheetTimeZone();
 
-    for (var i = 1; i < data.length; i++) {
-      var rad = data[i];
-      var status = String(rad[KOL_STATUS - 1] || '').trim();
-      var sperrer = SPERRENDE_STATUSER.indexOf(status.toLowerCase()) !== -1;
-      var hendelseId = String(rad[KOL_KALENDER_ID - 1] || '').trim();
-      var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
-      var p = periode(rad, tz);
-      var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
+  for (var i = 1; i < data.length; i++) {
+    var rad = data[i];
+    var status = String(rad[KOL_STATUS - 1] || '').trim();
+    var sperrer = SPERRENDE_STATUSER.indexOf(status.toLowerCase()) !== -1;
+    var hendelseId = String(rad[KOL_KALENDER_ID - 1] || '').trim();
+    var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
+    var p = periode(rad, tz);
+    var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
 
-      // Gamle perioder (sluttet før i dag) får ingen ny hendelse. Eksisterende hendelser beholdes som de er.
-      if (sperrer && gyldigPeriode && !hendelse && p.til < Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) continue;
+    // Gamle perioder (sluttet før i dag) får ingen ny hendelse. Eksisterende hendelser beholdes som de er.
+    if (sperrer && gyldigPeriode && !hendelse && p.til < Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) continue;
 
-      if (!sperrer || !gyldigPeriode) {
-        if (hendelse) hendelse.deleteEvent();
-        if (hendelseId) sheet.getRange(i + 1, KOL_KALENDER_ID).setValue('');
-        continue;
-      }
-
-      var start = tilDato(p.fra);
-      var sluttEksklusiv = tilDato(p.til);
-      sluttEksklusiv.setDate(sluttEksklusiv.getDate() + 1); // Heldagshendelser slutter dagen etter
-      var tittel = kalenderTittel(rad, status);
-      var beskrivelse = kalenderBeskrivelse(rad);
-
-      if (!hendelse) {
-        hendelse = kalender.createAllDayEvent(tittel, start, sluttEksklusiv, { description: beskrivelse });
-        sheet.getRange(i + 1, KOL_KALENDER_ID).setValue(hendelse.getId());
-        continue;
-      }
-      if (hendelse.getTitle() !== tittel) hendelse.setTitle(tittel);
-      if (hendelse.getDescription() !== beskrivelse) hendelse.setDescription(beskrivelse);
-      var gammelStart = Utilities.formatDate(hendelse.getAllDayStartDate(), tz, 'yyyy-MM-dd');
-      var gammelSlutt = Utilities.formatDate(hendelse.getAllDayEndDate(), tz, 'yyyy-MM-dd');
-      var nySlutt = Utilities.formatDate(sluttEksklusiv, tz, 'yyyy-MM-dd');
-      if (gammelStart !== p.fra || gammelSlutt !== nySlutt) hendelse.setAllDayDates(start, sluttEksklusiv);
+    if (!sperrer || !gyldigPeriode) {
+      if (hendelse) hendelse.deleteEvent();
+      if (hendelseId) sheet.getRange(i + 1, KOL_KALENDER_ID).setValue('');
+      continue;
     }
-  } finally {
-    lock.releaseLock();
+
+    var start = tilDato(p.fra);
+    var sluttEksklusiv = tilDato(p.til);
+    sluttEksklusiv.setDate(sluttEksklusiv.getDate() + 1); // Heldagshendelser slutter dagen etter
+    var tittel = kalenderTittel(rad, status);
+    var beskrivelse = kalenderBeskrivelse(rad);
+
+    if (!hendelse) {
+      hendelse = kalender.createAllDayEvent(tittel, start, sluttEksklusiv, { description: beskrivelse });
+      sheet.getRange(i + 1, KOL_KALENDER_ID).setValue(hendelse.getId());
+      continue;
+    }
+    if (hendelse.getTitle() !== tittel) hendelse.setTitle(tittel);
+    if (hendelse.getDescription() !== beskrivelse) hendelse.setDescription(beskrivelse);
+    var gammelStart = Utilities.formatDate(hendelse.getAllDayStartDate(), tz, 'yyyy-MM-dd');
+    var gammelSlutt = Utilities.formatDate(hendelse.getAllDayEndDate(), tz, 'yyyy-MM-dd');
+    var nySlutt = Utilities.formatDate(sluttEksklusiv, tz, 'yyyy-MM-dd');
+    if (gammelStart !== p.fra || gammelSlutt !== nySlutt) hendelse.setAllDayDates(start, sluttEksklusiv);
   }
 }
 
@@ -439,6 +471,7 @@ function vedRedigering(e) {
   });
   if (berort) {
     behandleAvbestillinger();
+    fyllInnPriser();
     synkroniserKalender();
   }
 }
@@ -448,6 +481,7 @@ function vedRedigering(e) {
  */
 function timeligOppdatering() {
   behandleAvbestillinger();
+  fyllInnPriser();
   synkroniserKalender();
 }
 
@@ -579,4 +613,201 @@ function genererRandomStreng(lengde) {
     resultat += tegn.charAt(Math.floor(Math.random() * tegn.length));
   }
   return resultat;
+}
+
+
+/* ---------- Kontrakt ----------
+ * 1. Når status er Reservert eller Godkjent, fylles standardprisen inn i kolonne Q (hvis den er tom).
+ *    Foreningsarrangement får 0. Medlemsrabatt trekkes fra for hånd.
+ * 2. Admin setter status Godkjent, kontrollerer pris (Q) og spesiell avtale (R), velger raden og
+ *    Neptun → Send kontrakt (valgt rad). Skriptet lager PDF fra malen og sender den med en lenke.
+ * 3. Kunden godtar på nettsiden (/utleielokale/godta). Godtatt (U) fylles ut, og status blir Signert.
+ */
+
+function fyllInnPriser() {
+  var sheet = hentArk();
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    var status = String(data[i][KOL_STATUS - 1] || '').trim().toLowerCase();
+    if (status !== 'reservert' && status !== 'godkjent') continue;
+    if (data[i][KOL_PRIS - 1] !== '' && data[i][KOL_PRIS - 1] !== null) continue;
+    var pris = erForeningsarrangement(data[i]) ? 0 : PRISER[String(data[i][11] || '').trim().toLowerCase()];
+    if (pris === undefined) continue; // Ukjent leietype (f.eks. Wix-rader): admin fyller inn selv
+    sheet.getRange(i + 1, KOL_PRIS).setValue(pris);
+  }
+}
+
+function sendKontraktValgtRad() {
+  var ui = SpreadsheetApp.getUi();
+  var aktivt = SpreadsheetApp.getActiveSheet();
+  if (aktivt.getName() !== SHEET_NAME) return ui.alert('Gå til arket «' + SHEET_NAME + '» og velg raden først.');
+  var radnr = aktivt.getActiveRange().getRow();
+  if (radnr < 2) return ui.alert('Velg en rad med en forespørsel (klikk i raden).');
+
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  var tz = spreadsheet.getSpreadsheetTimeZone();
+  var rad = sheet.getRange(radnr, 1, 1, KOL_KONTRAKT_LENKE).getValues()[0];
+  var status = String(rad[KOL_STATUS - 1] || '').trim().toLowerCase();
+  var epost = String(rad[4] || '').trim();
+  var pris = rad[KOL_PRIS - 1];
+
+  if (erForeningsarrangement(rad)) return ui.alert('Dette er et foreningsarrangement. Det sendes ingen kontrakt.');
+  if (status !== 'godkjent') return ui.alert('Status må være Godkjent før kontrakten sendes. Raden har status «' + rad[KOL_STATUS - 1] + '».');
+  if (!epost) return ui.alert('Raden mangler e-postadresse (kolonne E).');
+  if (pris === '' || pris === null) return ui.alert('Fyll inn pris i kolonne Q først.');
+  if (rad[KOL_GODTATT - 1]) return ui.alert('Kunden har allerede godtatt kontrakten.');
+  var mal = PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID');
+  if (!mal) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
+
+  var p = periode(rad, tz);
+  var oppsummering = String(rad[2]) + ' (' + epost + ')\n' + visPeriode(p) + '\n' + (rad[11] || '') + '\nPris: ' + formaterKroner(pris) +
+    (rad[KOL_SPESIELL_AVTALE - 1] ? '\nSpesiell avtale: ' + rad[KOL_SPESIELL_AVTALE - 1] : '');
+  var igjen = rad[KOL_KONTRAKT_SENDT - 1] ? '\n\nKontrakten ble sendt ' + formaterDatoSikkert(rad[KOL_KONTRAKT_SENDT - 1], tz) + '. Sende en ny?' : '';
+  var test = iTestmodus() ? '\n\n(TESTMODUS: e-posten går bare til TEST_EPOST.)' : '';
+  if (ui.alert('Send kontrakt', 'Sende kontrakt til:\n\n' + oppsummering + igjen + test, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+
+  // Referanse og nøkkel (nøkkelen beholdes hvis kontrakten sendes på nytt, så den gamle lenken også virker)
+  var referanse = String(rad[10] || '').trim();
+  if (!referanse) {
+    referanse = genererRandomStreng(8);
+    sheet.getRange(radnr, 11).setValue(referanse);
+    rad[10] = referanse;
+  }
+  var nokkel = String(rad[KOL_KONTRAKT_NOKKEL - 1] || '').trim() || genererRandomStreng(24);
+
+  var pdf = lagKontraktPdf(rad, p, tz);
+  var lenke = nettsideUrl() + '/utleielokale/godta?ref=' + encodeURIComponent(referanse) + '&t=' + encodeURIComponent(nokkel);
+  var navn = String(rad[2] || '').trim() || 'deg';
+  var tekst = 'Hei ' + navn + ',\n\n' +
+    'Takk for at du vil leie Neptun! Leieforholdet er godkjent, og kontrakten ligger vedlagt.\n\n' +
+    'Periode: ' + visPeriode(p) + '\n' +
+    (rad[11] ? 'Leietype: ' + rad[11] + '\n' : '') +
+    'Pris: ' + formaterKroner(pris) + '\n\n' +
+    'Les gjennom kontrakten og godta den her:\n' + lenke + '\n\n' +
+    'Når du har godtatt, er leieforholdet bindende. Faktura sendes ca. tre uker før leiedato. ' +
+    'Avbestillingsvilkårene står i punkt 10 i kontrakten.' + SIGNATUR;
+  sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob()]);
+
+  sheet.getRange(radnr, KOL_KONTRAKT_SENDT).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'));
+  sheet.getRange(radnr, KOL_KONTRAKT_NOKKEL).setValue(nokkel);
+  sheet.getRange(radnr, KOL_KONTRAKT_LENKE).setValue(pdf.getUrl());
+  ui.alert('Kontrakten er sendt' + (iTestmodus() ? ' (til TEST_EPOST)' : ' til ' + epost) + '.');
+}
+
+// Lager kontrakten som PDF fra malen og lagrer den i KONTRAKT_MAPPE_ID. Returnerer PDF-filen.
+function lagKontraktPdf(rad, p, tz) {
+  var props = PropertiesService.getScriptProperties();
+  var mal = DriveApp.getFileById(props.getProperty('KONTRAKTSMAL_ID'));
+  var mappeId = props.getProperty('KONTRAKT_MAPPE_ID');
+  var mappe = mappeId ? DriveApp.getFolderById(mappeId) : DriveApp.getRootFolder();
+  var navn = 'Kontrakt Neptun ' + rad[10] + ' – ' + String(rad[2] || '').trim() + ' – ' + p.fra;
+
+  var kopi = mal.makeCopy(navn, mappe);
+  try {
+    var doc = DocumentApp.openById(kopi.getId());
+    var verdier = {
+      NAVN: rad[2], ADRESSE: rad[3], TELEFON: rad[5], EPOST: rad[4],
+      PERIODE: visPeriode(p), LEIETYPE: rad[11] || '–', FORMAL: rad[6], DELTAKERE: rad[7],
+      REFERANSE: rad[10], KONTRAKTSDATO: Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy'),
+      PRIS: formaterKroner(rad[KOL_PRIS - 1]) + ' inkl. vask',
+      SPESIELL_AVTALE: String(rad[KOL_SPESIELL_AVTALE - 1] || '').trim() || 'Ingen',
+      UTLEIER_NAVN: props.getProperty('UTLEIER_NAVN') || 'Utleieansvarlig, Soon Seilforening',
+    };
+    var deler = [doc.getBody(), doc.getHeader(), doc.getFooter()];
+    Object.keys(verdier).forEach(function (k) {
+      // replaceText bruker regulære uttrykk: \ og $ i verdien må beskyttes
+      var verdi = String(verdier[k] === undefined || verdier[k] === null ? '' : verdier[k]).replace(/\\/g, '\\\\').replace(/\$/g, '\\$');
+      deler.forEach(function (del) {
+        if (del) del.replaceText('\\{\\{' + k + '\\}\\}', verdi);
+      });
+    });
+    doc.saveAndClose();
+    return mappe.createFile(kopi.getAs(MimeType.PDF).setName(navn + '.pdf'));
+  } finally {
+    kopi.setTrashed(true); // Bare PDF-en tas vare på
+  }
+}
+
+// Finner raden med referanse og nøkkel. Returnerer { sheet, radnr, rad, tz } eller null.
+function finnKontraktRad(ref, nokkel) {
+  ref = String(ref || '').trim();
+  nokkel = String(nokkel || '').trim();
+  if (!/^[A-Z0-9]{6,12}$/.test(ref) || !/^[A-Z0-9]{20,40}$/.test(nokkel)) return null;
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][10]).trim() === ref && String(data[i][KOL_KONTRAKT_NOKKEL - 1]).trim() === nokkel) {
+      return { sheet: sheet, radnr: i + 1, rad: data[i], tz: spreadsheet.getSpreadsheetTimeZone() };
+    }
+  }
+  return null;
+}
+
+// Det kunden ser på godkjenningssiden. Bare det som står i kontrakten om leien, ikke kontaktinfo.
+function kontraktInfo(ref, nokkel) {
+  var f = finnKontraktRad(ref, nokkel);
+  if (!f) return { status: 'ugyldig' };
+  var status = String(f.rad[KOL_STATUS - 1] || '').trim().toLowerCase();
+  var p = periode(f.rad, f.tz);
+  var godtatt = f.rad[KOL_GODTATT - 1];
+  return {
+    status: 'suksess',
+    referanse: String(f.rad[10]),
+    fra: p.fra,
+    til: p.til,
+    leietype: String(f.rad[11] || ''),
+    pris: formaterKroner(f.rad[KOL_PRIS - 1]),
+    godtatt: godtatt ? Utilities.formatDate(new Date(godtatt), f.tz, "dd.MM.yyyy 'kl.' HH:mm") : null,
+    kanGodtas: !godtatt && status === 'godkjent',
+  };
+}
+
+function godtaKontrakt(ref, nokkel) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { status: 'opptatt' };
+  try {
+    var f = finnKontraktRad(ref, nokkel);
+    if (!f) return { status: 'ugyldig' };
+    if (f.rad[KOL_GODTATT - 1]) return { status: 'allerede', godtatt: Utilities.formatDate(new Date(f.rad[KOL_GODTATT - 1]), f.tz, "dd.MM.yyyy 'kl.' HH:mm") };
+    if (String(f.rad[KOL_STATUS - 1] || '').trim().toLowerCase() !== 'godkjent') return { status: 'ikke_aktuell' };
+
+    var naa = new Date();
+    var tid = Utilities.formatDate(naa, f.tz, "dd.MM.yyyy 'kl.' HH:mm");
+    f.sheet.getRange(f.radnr, KOL_GODTATT).setValue(naa);
+    f.sheet.getRange(f.radnr, KOL_STATUS).setValue('Signert');
+
+    var p = periode(f.rad, f.tz);
+    var navn = String(f.rad[2] || '').trim() || 'deg';
+    var referanse = String(f.rad[10]);
+    sendTilKunde(String(f.rad[4]).trim(), 'Kontrakten er godtatt. REF: ' + referanse,
+      'Hei ' + navn + ',\n\nDu godtok kontrakten for leie av Neptun ' + tid + '.\n\n' +
+        'Periode: ' + visPeriode(p) + '\nPris: ' + formaterKroner(f.rad[KOL_PRIS - 1]) + '\n\n' +
+        'Faktura sendes ca. tre uker før leiedato. Ta vare på denne e-posten.' + SIGNATUR);
+    sendTilAdmin('Kontrakt godtatt: ' + navn + ' (' + visPeriode(p) + ')',
+      'Kontrakten med referanse ' + referanse + ' ble godtatt ' + tid + '. Status er satt til Signert.');
+    try {
+      synkroniserKalenderUtenLaas();
+    } catch (feil) {
+      Logger.log('Kalenderen ble ikke oppdatert: ' + feil); // Tas igjen ved neste timelige kjøring
+    }
+    return { status: 'godtatt', godtatt: tid };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function visPeriode(p) {
+  return p.fra === p.til ? formaterVisning(p.fra) : formaterVisning(p.fra) + '–' + formaterVisning(p.til);
+}
+
+function formaterKroner(verdi) {
+  if (typeof verdi === 'number') return verdi === 0 ? '0 kr' : String(verdi).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' kr';
+  return String(verdi || '').trim();
+}
+
+function nettsideUrl() {
+  var url = PropertiesService.getScriptProperties().getProperty('NETTSIDE_URL') || 'https://soonseilforening.netlify.app';
+  return url.replace(/\/+$/, '');
 }

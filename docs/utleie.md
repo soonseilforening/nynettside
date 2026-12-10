@@ -1,4 +1,4 @@
-# Utleie av Neptun – forespørselsskjema, ledighet, kalender og avbestilling
+# Utleie av Neptun – forespørsel, ledighet, kalender, kontrakt og avbestilling
 
 Sist oppdatert: 10.12.2026
 
@@ -45,9 +45,13 @@ Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 |---|---|---|---|---|---|---|---|---|
 | Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon | Pris | Spesiell avtale | Foreningsarrangement |
 
-Q og R brukes i kontrakten (under arbeid). S er en avkrysningsboks, se «Foreningsarrangement» under.
+| T | U | V | W |
+|---|---|---|---|
+| Kontrakt sendt | Godtatt | Kontrakt-nøkkel | Kontrakt (lenke) |
 
-Status: **Ny → Reservert / Venteliste → Godkjent**. *Ledig* brukes av admin ved behov. *Reservert* og *Godkjent* sperrer datoene. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
+Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement». T–W fylles ut av skriptet, se «Kontrakt». V skal ikke endres for hånd, ellers virker ikke kundens lenke.
+
+Status: **Ny → Reservert / Venteliste → Godkjent → Signert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent* og *Signert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
 
 Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
 
@@ -80,8 +84,47 @@ Skal refusjonen bli en annen enn skriptet har regnet ut (f.eks. etter avtale), e
 
 En rad behandles bare én gang: når kolonne O er fylt ut, sendes ingen ny e-post.
 
-## Kontraktsmal
-Malen ligger i `docs/maler/Kontraktsmal_Utleie_Neptun.docx`. Vilkårene er de samme som i kontrakten foreningen brukte før desember 2026. Variablene står i doble krøllparenteser, f.eks. `{{NAVN}}`, og fylles ut fra regnearket når kontraktsflyten er på plass. Endres vilkårene, må kopien i repoet oppdateres og malen i Google Disk byttes.
+## Kontrakt
+Kunden godtar kontrakten med en lenke i e-posten. Godkjenningen regnes som signatur (punkt 11 i kontrakten).
+
+```
+Status Godkjent → pris fylles inn i Q → admin: Neptun → Send kontrakt (valgt rad)
+  → PDF fra malen lagres i Google Disk (lenke i W) → e-post til kunden med PDF og lenke
+  → kunden åpner /utleielokale/godta → /api/utleie-godta → Apps Script
+  → Godtatt (U) fylles ut, status Signert, bekreftelse til kunden og varsel til admin
+```
+
+**Slik gjør admin det:**
+1. Sett status **Godkjent**. Standardprisen for leietypen fylles automatisk inn i *Pris* (Q). Wix-rader uten leietype får ingen pris, og den må fylles inn for hånd.
+2. Kontroller prisen. Gjelder det et medlem som leier til privat arrangement, trekker du fra medlemsrabatten (1 000 kr) for hånd. Skriv eventuelle særavtaler i *Spesiell avtale* (R).
+3. Klikk i raden og velg **Neptun → Send kontrakt (valgt rad)**. Du får se en oppsummering før noe sendes.
+4. Når kunden har godtatt, blir status **Signert**, og du får e-post.
+
+Sendes kontrakten på nytt, for eksempel etter at prisen er endret, lages en ny PDF. Lenken er den samme. Når kunden har godtatt, kan kontrakten ikke sendes på nytt. Foreningsarrangementer får ingen kontrakt.
+
+Godkjenningssiden viser bare referanse, periode, leietype og pris, ingen kontaktinfo. Lenken inneholder en tilfeldig nøkkel på 24 tegn, så den kan ikke gjettes.
+
+**Malen** ligger i `docs/maler/Kontraktsmal_Utleie_Neptun.docx`. Vilkårene er de samme som i kontrakten foreningen brukte før desember 2026, pluss punkt 11 om elektronisk signering. Variablene står i doble krøllparenteser, f.eks. `{{NAVN}}`:
+
+| Variabel | Fra |
+|---|---|
+| `{{NAVN}}`, `{{ADRESSE}}`, `{{TELEFON}}`, `{{EPOST}}` | C, D, F, E |
+| `{{PERIODE}}` | B og M |
+| `{{LEIETYPE}}`, `{{FORMAL}}`, `{{DELTAKERE}}` | L, G, H |
+| `{{REFERANSE}}` | K |
+| `{{PRIS}}` | Q |
+| `{{SPESIELL_AVTALE}}` | R («Ingen» hvis tom) |
+| `{{KONTRAKTSDATO}}` | Dagens dato |
+| `{{UTLEIER_NAVN}}` | Skriptegenskapen `UTLEIER_NAVN` |
+
+Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller rediger Google-dokumentet direkte og legg en ny kopi i repoet). Variablene må stå uendret.
+
+**Oppsett (én gang):**
+1. Last opp malen til Google Disk med kontoret@soonsf.no, høyreklikk → *Åpne med* → *Google Dokumenter*. Det lages et Google-dokument. Kopier ID-en fra adressen (mellom `/d/` og `/edit`).
+2. Lag en mappe i Google Disk for kontraktene, for eksempel «Neptun kontrakter», og kopier ID-en fra adressen (etter `/folders/`).
+3. Skriptegenskaper: `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN` (navnet som står som utleier) og `NETTSIDE_URL`. Fram til lansering er `NETTSIDE_URL` = `https://soonseilforening.netlify.app`, og i testkopien er den adressen til forhåndsvisningen. Etter lansering: `https://soonseilforening.no`.
+4. Skriv overskriftene `Kontrakt sendt`, `Godtatt`, `Kontrakt-nøkkel` og `Kontrakt (lenke)` i T1–W1.
+5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Foreningsarrangement
 Når foreningen bruker Neptun selv, skal det ikke være leie, kontrakt eller faktura. Dette er noe annet enn medlemsrabatt, som gjelder medlemmer som leier til et privat arrangement.
@@ -158,6 +201,9 @@ Forespørsler fra forhåndsvisningen lagres også i Supabase, i den samme tabell
 - **Kalenderen i skjemaet vises ikke:** `/api/ledighet` fikk ikke svar fra regnearket. Skjemaet virker likevel, og admin sjekker ledigheten manuelt. Se Netlify → Logs → Functions → `utleie-ledighet`. Vanlig årsak: skriptet er ikke implementert som ny versjon etter at det ble endret.
 - **En dato vises ikke som opptatt:** sjekk at status er nøyaktig *Reservert* eller *Godkjent*, og at datoene står i kolonne B og M. Nettsiden kan være opptil et par minutter bak arket.
 - **Kunden fikk ikke e-post om avbestilling:** sjekk at kolonne O er fylt ut (da er raden behandlet), og se Apps Script → *Kjøringer*. Tøm kolonne O og velg **Neptun → Behandle avbestillinger** for å sende på nytt.
+- **Kunden får «Vi finner ikke kontrakten»:** lenken er ufullstendig, eller kolonne K eller V er endret. Send kontrakten på nytt.
+- **«Kontrakten kan ikke godtas lenger»:** status er ikke Godkjent (f.eks. Avbestilt eller endret for hånd).
+- **Send kontrakt gir feil om malen:** sjekk `KONTRAKTSMAL_ID`, og at malen er et Google-dokument, ikke en .docx-fil.
 - **Hendelsen kommer ikke i kalenderen:** sjekk at `UTLEIEKALENDER_ID` er riktig, og velg **Neptun → Oppdater utleiekalender**. Feil vises i Apps Script → *Kjøringer*.
 - **Skjemaet sier «Vi klarte ikke å ta imot forespørselen»:** både Supabase og Apps Script feilet. Se Netlify → Logs → Functions → `utleie-foresporsel`.
 - **Raden kommer ikke i arket:** sjekk at `APPS_SCRIPT_URL` er siste implementering, og at `APPS_SCRIPT_SECRET` er lik `NETTSIDE_SECRET`.
