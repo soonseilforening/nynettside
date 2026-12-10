@@ -180,7 +180,8 @@ function onOpen() {
 /**
  * Går gjennom alle rader med status «Ny»:
  *  - Overlapper perioden med en rad som er Reservert eller Godkjent → Venteliste
- *  - Ellers → Reservert
+ *  - Ellers → Reservert, eller Godkjent hvis Foreningsarrangement (kolonne S) er krysset av
+ * Foreningsarrangementer får ingen e-post.
  * Lager referanse og sender e-post til kunden.
  */
 function behandleNyeForesporsler() {
@@ -210,7 +211,9 @@ function behandleNyeForesporsler() {
     }
 
     var referanse = genererRandomStreng(8);
-    var nyStatus = opptatt ? 'Venteliste' : 'Reservert';
+    // Foreningsarrangement (kolonne S krysset av før kjøringen): godkjennes direkte, og ingen e-post sendes.
+    var forening = erForeningsarrangement(data[i]);
+    var nyStatus = opptatt ? 'Venteliste' : forening ? 'Godkjent' : 'Reservert';
     var navn = String(data[i][2] || '').trim() || 'deg';
     var epost = data[i][4];
     var leietype = String(data[i][11] || '').trim();
@@ -229,7 +232,7 @@ function behandleNyeForesporsler() {
     sheet.getRange(i + 1, 10).setValue(nyStatus);
     sheet.getRange(i + 1, 11).setValue(referanse);
 
-    if (epost) {
+    if (epost && !forening) {
       var tittel = 'Forespørsel om leie. REF: ' + referanse;
       try {
         GmailApp.sendEmail(epost, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });

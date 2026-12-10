@@ -86,9 +86,11 @@ Malen ligger i `docs/maler/Kontraktsmal_Utleie_Neptun.docx`. Vilkårene er de sa
 ## Foreningsarrangement
 Når foreningen bruker Neptun selv, skal det ikke være leie, kontrakt eller faktura. Dette er noe annet enn medlemsrabatt, som gjelder medlemmer som leier til et privat arrangement.
 
-**Slik legger admin inn et foreningsarrangement:**
-1. Legg inn en ny rad for hånd: dato i B (og M hvis det går over flere dager), hva det gjelder i G (f.eks. «Klubbkveld»), og kryss av i S.
-2. Sett status til **Godkjent**.
+**Slik legger admin inn et foreningsarrangement**, enten:
+- **Via skjemaet på nettsiden:** send en vanlig forespørsel (med foreningens navn og kontoradresse). Når raden kommer i arket, kryss av i S, skriv 0 i Pris (Q), og velg **Neptun → Sjekk og oppdater status**. Raden blir da *Godkjent* uten at det sendes e-post. Kryss av i S *før* du kjører «Sjekk og oppdater status», ellers går det en vanlig svar-e-post til adressen i skjemaet.
+- **Direkte i arket:** legg inn en ny rad med dato i B (og M hvis det går over flere dager), hva det gjelder i G (f.eks. «Klubbkveld»), kryss i S og status **Godkjent**.
+
+Skjemaet godtar bare leietyper og startdager som gjelder for utleie (f.eks. ikke halv dag på fredag) og ikke datoer som er opptatt. Passer ikke arrangementet inn i det, legges det inn direkte i arket.
 
 Datoen vises da som opptatt på nettsiden, og kalenderen får hendelsen «Neptun – Foreningsarrangement: Klubbkveld». Settes status til Avbestilt eller Avlyst, blir datoen ledig igjen uten at noen får e-post. Står noen på venteliste for perioden, får admin beskjed som vanlig.
 
