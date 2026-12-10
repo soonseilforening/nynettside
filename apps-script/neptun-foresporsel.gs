@@ -12,11 +12,12 @@
  *  S Foreningsarrangement (avkrysningsboks): lokalet brukes av foreningen selv. Ingen leie, kontrakt,
  *    faktura eller e-post til leietaker. Har ingenting med medlemsrabatt å gjøre.
  *  T Kontrakt sendt  U Godtatt   V Kontrakt-nøkkel (ikke rør)   W Kontrakt (lenke til PDF)
+ *  X Fakturagrunnlag laget        Y Fakturagrunnlag (lenke til PDF)
  *
  * Kontrakt: admin velger raden og Neptun → Send kontrakt (valgt rad). Kunden godtar via lenken i e-posten,
  * og status blir Signert. Se «Kontrakt» nederst i skriptet og docs/utleie.md.
  *
- * Status: Ny → Reservert / Venteliste → Godkjent → Signert. «Ledig» brukes av admin ved behov.
+ * Status: Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert. «Ledig» brukes av admin ved behov.
  * Reservert, Godkjent og Signert sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
  * Avbestilt (kunden avbestiller) og Avlyst (foreningen avlyser) frigjør datoen og sender e-post til kunden.
  *
@@ -34,6 +35,8 @@
  *  KONTRAKT_MAPPE_ID   Mappen i Google Disk der kontrakt-PDF-ene lagres.
  *  UTLEIER_NAVN        Navnet som står som utleier i kontrakten.
  *  NETTSIDE_URL        Adressen til nettsiden, uten / til slutt (lenken kunden godtar kontrakten på).
+ *  FAKTURA_MAPPE_ID    Mappen «Faktura Neptun» i Google Disk. Mangler den, letes det etter en mappe med det navnet.
+ *  FAKTURA_EPOST       Får beskjed når et fakturagrunnlag er laget (f.eks. okonomi@soonsf.no). Valgfri.
  *
  * Første gang: velg Neptun → Slå på automatisk kalender én gang og godkjenn tilgangen.
  */
@@ -47,7 +50,7 @@ var AVSENDER_ALIAS = 'utleie@soonseilforening.no';
 var SIGNATUR = '\n\nVennlig hilsen\nUtleieansvarlig\nSoon Seilforening';
 
 // Statuser som sperrer en dato for andre leietakere
-var SPERRENDE_STATUSER = ['reservert', 'godkjent', 'signert'];
+var SPERRENDE_STATUSER = ['reservert', 'godkjent', 'signert', 'fakturert'];
 
 // Kolonnenumre (1 = A)
 var KOL_FRA = 2;
@@ -63,6 +66,15 @@ var KOL_KONTRAKT_SENDT = 20;
 var KOL_GODTATT = 21;
 var KOL_KONTRAKT_NOKKEL = 22;
 var KOL_KONTRAKT_LENKE = 23;
+var KOL_FAKTURA_LAGET = 24;
+var KOL_FAKTURA_LENKE = 25;
+
+// Fakturagrunnlag lages automatisk når kontrakten er signert og det er så mange dager eller færre
+// til første leiedag (kontrakten sier at faktura sendes ca. tre uker før leiedato).
+var FAKTURA_DAGER_FOR = 21;
+// Foreslått forfall i fakturagrunnlaget: så mange dager etter at grunnlaget er laget, men aldri etter leiedagen.
+var FORFALL_DAGER = 14;
+var FAKTURA_MAPPE_NAVN = 'Faktura Neptun';
 
 // Standardpriser per leietype. Samme priser som src/lib/rental.ts. Endres prisene, må begge oppdateres.
 // Medlemsrabatt (privat arrangement) trekkes fra for hånd i kolonne Q.
@@ -269,6 +281,7 @@ function onOpen() {
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
     .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
     .addItem('Send kontrakt (valgt rad)', 'sendKontraktValgtRad')
+    .addItem('Lag fakturagrunnlag (valgt rad)', 'lagFakturagrunnlagValgtRad')
     .addSeparator()
     .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
     .addToUi();
@@ -482,6 +495,7 @@ function vedRedigering(e) {
 function timeligOppdatering() {
   behandleAvbestillinger();
   fyllInnPriser();
+  lagForfalteFakturagrunnlag();
   synkroniserKalender();
 }
 
@@ -523,6 +537,8 @@ function behandleAvbestillinger() {
 
       if (!forening) sendAvbestillingsEpost(rad, p, status, refusjon); // Foreningen sender ikke e-post til seg selv
       varsleOmVenteliste(data, i, p, tz);
+      // Er fakturagrunnlaget allerede laget, må økonomi vite det (kreditnota / tilbakebetaling)
+      if (rad[KOL_FAKTURA_LAGET - 1]) varsleOkonomiOmAvbestilling(rad, p, status, refusjon);
     }
   } finally {
     lock.releaseLock();
@@ -810,4 +826,175 @@ function formaterKroner(verdi) {
 function nettsideUrl() {
   var url = PropertiesService.getScriptProperties().getProperty('NETTSIDE_URL') || 'https://soonseilforening.netlify.app';
   return url.replace(/\/+$/, '');
+}
+
+
+/* ---------- Fakturagrunnlag ----------
+ * Foreningen har ingen integrasjon mot Unimicro. Skriptet lager et fakturagrunnlag (PDF) i mappen
+ * «Faktura Neptun», og økonomiansvarlig lager fakturaen i Unimicro for hånd ut fra det.
+ * Lages automatisk (hver time) når status er Signert og det er FAKTURA_DAGER_FOR dager eller færre
+ * til første leiedag, eller med en gang med Neptun → Lag fakturagrunnlag (valgt rad).
+ * Når fakturaen er sendt fra Unimicro, setter admin status til Fakturert.
+ */
+
+function lagForfalteFakturagrunnlag() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+    var data = sheet.getDataRange().getValues();
+    var tz = spreadsheet.getSpreadsheetTimeZone();
+    var idag = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    for (var i = 1; i < data.length; i++) {
+      var rad = data[i];
+      if (String(rad[KOL_STATUS - 1] || '').trim().toLowerCase() !== 'signert') continue;
+      if (rad[KOL_FAKTURA_LAGET - 1] || erForeningsarrangement(rad)) continue;
+      var p = periode(rad, tz);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(p.fra) || dagerMellom(idag, p.fra) > FAKTURA_DAGER_FOR) continue;
+      lagFakturagrunnlag(sheet, i + 1, rad, p, tz);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function lagFakturagrunnlagValgtRad() {
+  var ui = SpreadsheetApp.getUi();
+  var aktivt = SpreadsheetApp.getActiveSheet();
+  if (aktivt.getName() !== SHEET_NAME) return ui.alert('Gå til arket «' + SHEET_NAME + '» og velg raden først.');
+  var radnr = aktivt.getActiveRange().getRow();
+  if (radnr < 2) return ui.alert('Velg en rad med en forespørsel (klikk i raden).');
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  var tz = spreadsheet.getSpreadsheetTimeZone();
+  var rad = sheet.getRange(radnr, 1, 1, KOL_FAKTURA_LENKE).getValues()[0];
+  var status = String(rad[KOL_STATUS - 1] || '').trim().toLowerCase();
+
+  if (erForeningsarrangement(rad)) return ui.alert('Dette er et foreningsarrangement. Det skal ikke faktureres.');
+  if (status !== 'signert' && status !== 'godkjent' && status !== 'fakturert') {
+    return ui.alert('Fakturagrunnlag lages for rader med status Signert (eller Godkjent). Raden har status «' + rad[KOL_STATUS - 1] + '».');
+  }
+  if (rad[KOL_PRIS - 1] === '' || rad[KOL_PRIS - 1] === null) return ui.alert('Fyll inn pris i kolonne Q først.');
+  var igjen = rad[KOL_FAKTURA_LAGET - 1] ? '\n\nEt fakturagrunnlag ble laget ' + formaterDatoSikkert(rad[KOL_FAKTURA_LAGET - 1], tz) + '. Lage et nytt?' : '';
+  var ikkeSignert = status === 'godkjent' ? '\n\nObs: kunden har ikke godtatt kontrakten ennå.' : '';
+  var p = periode(rad, tz);
+  if (ui.alert('Lag fakturagrunnlag', String(rad[2]) + '\n' + visPeriode(p) + '\nBeløp: ' + formaterKroner(rad[KOL_PRIS - 1]) + ikkeSignert + igjen, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var fil = lagFakturagrunnlag(sheet, radnr, rad, p, tz);
+  ui.alert('Fakturagrunnlaget er lagret i «' + fil.mappe + '»:\n' + fil.url);
+}
+
+// Lager fakturagrunnlaget som PDF, lagrer lenken i arket og gir beskjed til admin/økonomi.
+function lagFakturagrunnlag(sheet, radnr, rad, p, tz) {
+  var props = PropertiesService.getScriptProperties();
+  var mappe = fakturaMappe();
+  var idag = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var referanse = String(rad[10] || '').trim();
+  var navn = String(rad[2] || '').trim();
+  var belop = rad[KOL_PRIS - 1];
+
+  // Foreslått forfall: FORFALL_DAGER etter i dag, men senest dagen før første leiedag
+  var forfall = leggTilDager(idag, FORFALL_DAGER);
+  var dagenFor = leggTilDager(p.fra, -1);
+  if (forfall > dagenFor) forfall = dagenFor < idag ? idag : dagenFor;
+
+  var tittel = 'Fakturagrunnlag Neptun ' + referanse + ' – ' + navn + ' – ' + p.fra;
+  var doc = DocumentApp.create(tittel);
+  var fil = DriveApp.getFileById(doc.getId());
+  try {
+    var body = doc.getBody();
+    body.setMarginTop(50).setMarginBottom(50).setMarginLeft(60).setMarginRight(60);
+    var h = body.appendParagraph('Fakturagrunnlag – utleie av Neptun');
+    h.setHeading(DocumentApp.ParagraphHeading.HEADING1).editAsText().setForegroundColor('#0C1C8C');
+    body.appendParagraph('Soon Seilforening · Storgata 29B, 1555 Son').editAsText().setForegroundColor('#5B6170').setFontSize(9);
+
+    tabell(body, 'Faktura', [
+      ['Referanse', referanse],
+      ['Grunnlag laget', formaterVisning(idag)],
+      ['Foreslått forfall', formaterVisning(forfall)],
+    ]);
+    tabell(body, 'Kunde', [
+      ['Navn', navn],
+      ['Adresse', String(rad[3] || '')],
+      ['E-post', String(rad[4] || '')],
+      ['Telefon', String(rad[5] || '')],
+      ['Medlem', String(rad[8] || '')],
+    ]);
+    tabell(body, 'Leieforhold', [
+      ['Lokale', 'Selskapslokalet Neptun'],
+      ['Periode', visPeriode(p)],
+      ['Leietype', String(rad[11] || '')],
+      ['Formål', String(rad[6] || '')],
+      ['Kontrakt godtatt', rad[KOL_GODTATT - 1] ? Utilities.formatDate(new Date(rad[KOL_GODTATT - 1]), tz, "dd.MM.yyyy 'kl.' HH:mm") : 'Ikke godtatt'],
+      ['Spesiell avtale', String(rad[KOL_SPESIELL_AVTALE - 1] || '').trim() || 'Ingen'],
+    ]);
+
+    body.appendParagraph('Fakturalinje').setHeading(DocumentApp.ParagraphHeading.HEADING3);
+    var linjer = body.appendTable([
+      ['Beskrivelse', 'Beløp'],
+      ['Leie av selskapslokalet Neptun, ' + (rad[11] ? String(rad[11]).toLowerCase() + ', ' : '') + visPeriode(p) + ' (inkl. vask). Ref. ' + referanse, formaterKroner(belop)],
+      ['Sum å betale', formaterKroner(belop)],
+    ]);
+    linjer.getRow(0).editAsText().setBold(true);
+    linjer.getRow(2).editAsText().setBold(true);
+    linjer.setColumnWidth(1, 110);
+
+    body.appendParagraph(
+      'Beløpet i regnearket (kolonne Pris) er brukt. Eventuell medlemsrabatt er allerede trukket fra der. ' +
+        'Lag fakturaen i Unimicro, send den til kunden, og sett status til Fakturert i regnearket «Neptun forespørsel».'
+    ).editAsText().setFontSize(9).setForegroundColor('#5B6170');
+    doc.saveAndClose();
+
+    var pdf = mappe.createFile(fil.getAs(MimeType.PDF).setName(tittel + '.pdf'));
+    sheet.getRange(radnr, KOL_FAKTURA_LAGET).setValue(idag);
+    sheet.getRange(radnr, KOL_FAKTURA_LENKE).setValue(pdf.getUrl());
+
+    var tekst = 'Et fakturagrunnlag for leie av Neptun er laget.\n\n' +
+      'Kunde: ' + navn + '\nPeriode: ' + visPeriode(p) + '\nBeløp: ' + formaterKroner(belop) +
+      '\nForeslått forfall: ' + formaterVisning(forfall) + '\n\nFakturagrunnlag: ' + pdf.getUrl() + '\n\n' +
+      'Lag fakturaen i Unimicro, og sett status til Fakturert i regnearket når den er sendt.';
+    sendTilAdmin('Fakturagrunnlag: ' + navn + ' (' + visPeriode(p) + ')', tekst);
+    var okonomi = props.getProperty('FAKTURA_EPOST');
+    if (okonomi) sendEpost(okonomi, 'Fakturagrunnlag: ' + navn + ' (' + visPeriode(p) + ')', tekst, false);
+    return { url: pdf.getUrl(), mappe: mappe.getName() };
+  } finally {
+    fil.setTrashed(true); // Bare PDF-en tas vare på
+  }
+}
+
+function tabell(body, overskrift, rader) {
+  body.appendParagraph(overskrift).setHeading(DocumentApp.ParagraphHeading.HEADING3);
+  var t = body.appendTable(rader);
+  for (var r = 0; r < t.getNumRows(); r++) {
+    t.getCell(r, 0).editAsText().setBold(true);
+    t.getCell(r, 0).setBackgroundColor('#EEF0F9');
+  }
+  t.setColumnWidth(0, 130);
+  return t;
+}
+
+function fakturaMappe() {
+  var id = PropertiesService.getScriptProperties().getProperty('FAKTURA_MAPPE_ID');
+  if (id) return DriveApp.getFolderById(id);
+  var funnet = DriveApp.getFoldersByName(FAKTURA_MAPPE_NAVN);
+  if (funnet.hasNext()) return funnet.next();
+  throw new Error('Fant ikke mappen «' + FAKTURA_MAPPE_NAVN + '» i Google Disk. Sett skriptegenskapen FAKTURA_MAPPE_ID.');
+}
+
+function varsleOkonomiOmAvbestilling(rad, p, status, refusjon) {
+  var tekst = 'Leien av Neptun for ' + String(rad[2] || '').trim() + ' (' + visPeriode(p) + ', ref. ' + rad[10] + ') er ' +
+    (status === 'avlyst' ? 'avlyst av foreningen' : 'avbestilt av kunden') + ' etter at fakturagrunnlaget ble laget.\n\n' +
+    'Beløp: ' + formaterKroner(rad[KOL_PRIS - 1]) + '\nRefusjon etter vilkårene: ' + refusjon + '\n\n' +
+    'Lag kreditnota eller tilbakebetaling i Unimicro etter refusjonen over.';
+  var tittel = 'Avbestilling etter fakturagrunnlag: ' + String(rad[2] || '').trim();
+  sendTilAdmin(tittel, tekst);
+  var okonomi = PropertiesService.getScriptProperties().getProperty('FAKTURA_EPOST');
+  if (okonomi) sendEpost(okonomi, tittel, tekst, false);
+}
+
+// "yyyy-MM-dd" pluss antall dager (kan være negativt)
+function leggTilDager(iso, dager) {
+  var d = iso.split('-');
+  var dato = new Date(Date.UTC(Number(d[0]), Number(d[1]) - 1, Number(d[2]) + dager));
+  return dato.toISOString().slice(0, 10);
 }

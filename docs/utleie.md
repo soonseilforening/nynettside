@@ -1,4 +1,4 @@
-# Utleie av Neptun – forespørsel, ledighet, kalender, kontrakt og avbestilling
+# Utleie av Neptun – forespørsel, ledighet, kalender, kontrakt, fakturagrunnlag og avbestilling
 
 Sist oppdatert: 10.12.2026
 
@@ -45,13 +45,13 @@ Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 |---|---|---|---|---|---|---|---|---|
 | Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon | Pris | Spesiell avtale | Foreningsarrangement |
 
-| T | U | V | W |
-|---|---|---|---|
-| Kontrakt sendt | Godtatt | Kontrakt-nøkkel | Kontrakt (lenke) |
+| T | U | V | W | X | Y |
+|---|---|---|---|---|---|
+| Kontrakt sendt | Godtatt | Kontrakt-nøkkel | Kontrakt (lenke) | Fakturagrunnlag laget | Fakturagrunnlag (lenke) |
 
-Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement». T–W fylles ut av skriptet, se «Kontrakt». V skal ikke endres for hånd, ellers virker ikke kundens lenke.
+Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement». T–Y fylles ut av skriptet, se «Kontrakt» og «Fakturagrunnlag». V skal ikke endres for hånd, ellers virker ikke kundens lenke.
 
-Status: **Ny → Reservert / Venteliste → Godkjent → Signert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent* og *Signert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
+Status: **Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent*, *Signert* og *Fakturert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. *Fakturert* setter admin når fakturaen er sendt fra Unimicro. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
 
 Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
 
@@ -125,6 +125,26 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 3. Skriptegenskaper: `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN` (navnet som står som utleier) og `NETTSIDE_URL`. Fram til lansering er `NETTSIDE_URL` = `https://soonseilforening.netlify.app`, og i testkopien er den adressen til forhåndsvisningen. Etter lansering: `https://soonseilforening.no`.
 4. Skriv overskriftene `Kontrakt sendt`, `Godtatt`, `Kontrakt-nøkkel` og `Kontrakt (lenke)` i T1–W1.
 5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
+
+## Fakturagrunnlag
+Foreningen har ingen integrasjon mot Unimicro. En integrasjon koster penger og må godkjennes først. Inntil videre lager skriptet et fakturagrunnlag som PDF i mappen **«Faktura Neptun»** i Google Disk, og økonomiansvarlig lager fakturaen i Unimicro for hånd.
+
+**Når lages det?**
+- Automatisk (sjekkes hver time) når status er **Signert** og det er 21 dager eller mindre til første leiedag. Kontrakten sier at faktura sendes ca. tre uker før leiedato. Signerer kunden senere enn det, lages grunnlaget med en gang.
+- Med en gang: klikk i raden og velg **Neptun → Lag fakturagrunnlag (valgt rad)**. Kan også brukes for å lage et nytt grunnlag etter at prisen er endret.
+
+**Innhold:** referanse, kundens navn, adresse, e-post og telefon, medlemskap, periode, leietype, formål, når kontrakten ble godtatt, spesiell avtale, én fakturalinje med beløpet fra kolonne Q, og foreslått forfall. Forfallet er 14 dager fram, men senest dagen før leiedagen.
+
+**Slik gjør økonomi det:**
+1. Admin (og `FAKTURA_EPOST`, hvis satt) får e-post med lenke til fakturagrunnlaget. Lenken står også i kolonne Y.
+2. Lag fakturaen i Unimicro og send den til kunden.
+3. Sett status **Fakturert** i regnearket.
+
+Avbestilles eller avlyses leien etter at fakturagrunnlaget er laget, får admin og `FAKTURA_EPOST` e-post med beløp og refusjon, så det kan lages kreditnota eller tilbakebetaling i Unimicro.
+
+Foreningsarrangementer får aldri fakturagrunnlag.
+
+**Oppsett:** Mappen «Faktura Neptun» må finnes i Google Disk for kontoen som eier regnearket (kontoret@soonsf.no), eller være delt med den med redigeringstilgang. Skriptet finner den på navnet. Finnes det flere mapper med samme navn, setter du skriptegenskapen `FAKTURA_MAPPE_ID` til ID-en (etter `/folders/` i adressen). Sett `FAKTURA_EPOST` til økonomiansvarlig (f.eks. okonomi@soonsf.no) hvis de skal ha beskjed direkte. Første gang ber Google om tilgang til Disk og Dokumenter.
 
 ## Foreningsarrangement
 Når foreningen bruker Neptun selv, skal det ikke være leie, kontrakt eller faktura. Dette er noe annet enn medlemsrabatt, som gjelder medlemmer som leier til et privat arrangement.
@@ -201,6 +221,7 @@ Forespørsler fra forhåndsvisningen lagres også i Supabase, i den samme tabell
 - **Kalenderen i skjemaet vises ikke:** `/api/ledighet` fikk ikke svar fra regnearket. Skjemaet virker likevel, og admin sjekker ledigheten manuelt. Se Netlify → Logs → Functions → `utleie-ledighet`. Vanlig årsak: skriptet er ikke implementert som ny versjon etter at det ble endret.
 - **En dato vises ikke som opptatt:** sjekk at status er nøyaktig *Reservert* eller *Godkjent*, og at datoene står i kolonne B og M. Nettsiden kan være opptil et par minutter bak arket.
 - **Kunden fikk ikke e-post om avbestilling:** sjekk at kolonne O er fylt ut (da er raden behandlet), og se Apps Script → *Kjøringer*. Tøm kolonne O og velg **Neptun → Behandle avbestillinger** for å sende på nytt.
+- **Fakturagrunnlaget kommer ikke:** sjekk at status er nøyaktig *Signert*, at det er 21 dager eller mindre til leiedagen, at Pris (Q) er fylt ut, og at kolonne X er tom. Feil vises i Apps Script → *Kjøringer*. Vanlig årsak: skriptet finner ikke mappen «Faktura Neptun».
 - **Kunden får «Vi finner ikke kontrakten»:** lenken er ufullstendig, eller kolonne K eller V er endret. Send kontrakten på nytt.
 - **«Kontrakten kan ikke godtas lenger»:** status er ikke Godkjent (f.eks. Avbestilt eller endret for hånd).
 - **Send kontrakt gir feil om malen:** sjekk `KONTRAKTSMAL_ID`, og at malen er et Google-dokument, ikke en .docx-fil.
