@@ -8,6 +8,9 @@
  *  G Formål          H Antall deltakere    I Medlem?  J Status  K Referanse
  *  L Leietype        M Til dato            N Kalender-ID (fylles ut av skriptet, ikke rør)
  *  O Avbestilt dato  P Refusjon            (O og P fylles ut av skriptet ved avbestilling)
+ *  Q Pris            R Spesiell avtale     (brukes i kontrakten)
+ *  S Foreningsarrangement (avkrysningsboks): lokalet brukes av foreningen selv. Ingen leie, kontrakt,
+ *    faktura eller e-post til leietaker. Har ingenting med medlemsrabatt å gjøre.
  *
  * Status: Ny → Reservert / Venteliste → Godkjent. «Ledig» brukes av admin ved behov.
  * Reservert og Godkjent sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
@@ -38,6 +41,16 @@ var KOL_TIL = 13;
 var KOL_KALENDER_ID = 14;
 var KOL_AVBESTILT_DATO = 15;
 var KOL_REFUSJON = 16;
+var KOL_PRIS = 17;
+var KOL_SPESIELL_AVTALE = 18;
+var KOL_FORENINGSARRANGEMENT = 19;
+
+// Er raden et foreningsarrangement? Godtar avkrysningsboks (TRUE) og skrevet «true», «ja» eller «x».
+function erForeningsarrangement(rad) {
+  var v = rad[KOL_FORENINGSARRANGEMENT - 1];
+  if (v === true) return true;
+  return ['true', 'ja', 'x'].indexOf(String(v || '').trim().toLowerCase()) !== -1;
+}
 
 // Avbestillingsregler. Samme regler står på nettsiden (src/siteConfig.ts, venueInfo.cancellation).
 // Avbestilt minst så mange dager før første leiedag: full refusjon. Senere: REDUSERT_REFUSJON.
@@ -301,6 +314,10 @@ function hentHendelse(kalender, id) {
 }
 
 function kalenderTittel(rad, status) {
+  if (erForeningsarrangement(rad)) {
+    var formal = String(rad[6] || '').trim();
+    return 'Neptun – Foreningsarrangement' + (formal ? ': ' + formal : '');
+  }
   var referanse = String(rad[10] || '').trim();
   var navn = VIS_NAVN_I_KALENDER ? String(rad[2] || '').trim() : '';
   return 'Neptun utleid – ' + status + (navn ? ' – ' + navn : '') + (referanse ? ' (REF ' + referanse + ')' : '');
@@ -386,13 +403,14 @@ function behandleAvbestillinger() {
       var p = periode(rad, tz);
       var dagerFor = dagerMellom(idag, p.fra);
       var full = status === 'avlyst' || dagerFor >= AVBESTILLING_FRIST_DAGER;
-      var refusjon = full ? '100 %' : REDUSERT_REFUSJON;
+      var forening = erForeningsarrangement(rad);
+      var refusjon = forening ? '–' : full ? '100 %' : REDUSERT_REFUSJON;
 
       sheet.getRange(i + 1, KOL_AVBESTILT_DATO).setValue(idag);
       sheet.getRange(i + 1, KOL_REFUSJON).setValue(refusjon);
       rad[KOL_AVBESTILT_DATO - 1] = idag;
 
-      sendAvbestillingsEpost(rad, p, status, refusjon);
+      if (!forening) sendAvbestillingsEpost(rad, p, status, refusjon); // Foreningen sender ikke e-post til seg selv
       varsleOmVenteliste(data, i, p, tz);
     }
   } finally {

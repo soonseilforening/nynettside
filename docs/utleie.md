@@ -37,9 +37,15 @@ Medlemmer får 1 000 kr rabatt ved privat arrangement. Halv dag skiller ikke mel
 ## Regnearket «Neptun forespørsel»
 Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 
-| A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status | Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon |
+| A | B | C | D | E | F | G | H | I | J |
+|---|---|---|---|---|---|---|---|---|---|
+| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status |
+
+| K | L | M | N | O | P | Q | R | S |
+|---|---|---|---|---|---|---|---|---|
+| Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon | Pris | Spesiell avtale | Foreningsarrangement |
+
+Q og R brukes i kontrakten (under arbeid). S er en avkrysningsboks, se «Foreningsarrangement» under.
 
 Status: **Ny → Reservert / Venteliste → Godkjent**. *Ledig* brukes av admin ved behov. *Reservert* og *Godkjent* sperrer datoene. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
 
@@ -74,6 +80,20 @@ Skal refusjonen bli en annen enn skriptet har regnet ut (f.eks. etter avtale), e
 
 En rad behandles bare én gang: når kolonne O er fylt ut, sendes ingen ny e-post.
 
+## Kontraktsmal
+Malen ligger i `docs/maler/Kontraktsmal_Utleie_Neptun.docx`. Vilkårene er de samme som i kontrakten foreningen brukte før desember 2026. Variablene står i doble krøllparenteser, f.eks. `{{NAVN}}`, og fylles ut fra regnearket når kontraktsflyten er på plass. Endres vilkårene, må kopien i repoet oppdateres og malen i Google Disk byttes.
+
+## Foreningsarrangement
+Når foreningen bruker Neptun selv, skal det ikke være leie, kontrakt eller faktura. Dette er noe annet enn medlemsrabatt, som gjelder medlemmer som leier til et privat arrangement.
+
+**Slik legger admin inn et foreningsarrangement:**
+1. Legg inn en ny rad for hånd: dato i B (og M hvis det går over flere dager), hva det gjelder i G (f.eks. «Klubbkveld»), og kryss av i S.
+2. Sett status til **Godkjent**.
+
+Datoen vises da som opptatt på nettsiden, og kalenderen får hendelsen «Neptun – Foreningsarrangement: Klubbkveld». Settes status til Avbestilt eller Avlyst, blir datoen ledig igjen uten at noen får e-post. Står noen på venteliste for perioden, får admin beskjed som vanlig.
+
+Avkrysningsboksen lages slik: merk kolonne S → *Sett inn* → *Avkrysningsboks*.
+
 ## Utleiekalenderen (Google Kalender)
 - Hver rad med status *Reservert* eller *Godkjent* blir en heldagshendelse for hele leieperioden, med tittel som «Neptun utleid – Reservert (REF ABC12345)».
 - Navnet på leietakeren står ikke i kalenderen, av hensyn til personvern. Skal kalenderen bare deles med styret og utleieansvarlig, kan `VIS_NAVN_I_KALENDER` settes til `true` i skriptet.
@@ -81,7 +101,7 @@ En rad behandles bare én gang: når kolonne O er fylt ut, sendes ingen ny e-pos
 - Ikke rediger hendelsene i kalenderen. Endringer gjøres i arket, og kalenderen følger etter.
 
 ### Oppsett (én gang)
-1. Skriv overskriftene `Kalender-ID`, `Avbestilt dato` og `Refusjon` i cellene N1, O1 og P1 i «Ark 1».
+1. Skriv overskriftene `Kalender-ID`, `Avbestilt dato`, `Refusjon`, `Pris`, `Spesiell avtale` og `Foreningsarrangement` i cellene N1 til S1 i «Ark 1». Gjør kolonne S om til avkrysningsbokser (*Sett inn* → *Avkrysningsboks*).
 2. Finn kalender-ID-en: Google Kalender → tannhjulet ved utleiekalenderen → *Innstillinger og deling* → *Integrer kalender* → *Kalender-ID*. Kontoen som eier regnearket (kontoret@soonsf.no) må ha rett til å gjøre endringer i kalenderen.
 3. I Apps Script: *Prosjektinnstillinger* → *Skriptegenskaper* → legg til `UTLEIEKALENDER_ID` med kalender-ID-en som verdi.
 4. Lim inn det nye skriptet fra `apps-script/neptun-foresporsel.gs`, lagre, og velg *Implementer* → *Administrer implementeringer* → blyanten → *Versjon: Ny versjon* → *Implementer*. Nettapp-URL-en er den samme, så Netlify trenger ingen endring.

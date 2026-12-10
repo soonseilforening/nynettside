@@ -4,6 +4,9 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-10 | Foreningens egne arrangementer i Neptun markeres med en avkrysningsboks (kolonne S, «Foreningsarrangement») i regnearket. De har ingen pris, kontrakt, faktura eller e-post til leietaker | Skiller tydelig mellom foreningens egen bruk og medlemsrabatt ved privat leie. Admin legger dem inn selv |
+| 2026-12-10 | Ingen depositum ved leie av Neptun foreløpig | Oppgitt av nettsideansvarlig |
+| 2026-12-10 | Ny kontraktsmal for Neptun med variabler fra regnearket. Vilkårene er uendret | Penere og kan fylles ut automatisk |
 | 2026-12-10 | Avbestillingsregler for Neptun: 14 dager eller mer før leiedato gir full refusjon, senere gir 50 %. Avlyser foreningen, refunderes alt | Oppgitt av nettsideansvarlig 10.12.2026. Reglene vises på utleiesiden og brukes i e-posten ved avbestilling |
 | 2026-12-10 | Kunden avbestiller på e-post, og admin setter status Avbestilt i regnearket. Ingen avbestilling direkte på nettsiden foreløpig | Enkelt, og admin har oversikt. Selvbetjening kan vurderes senere |
 | 2026-12-10 | Regnearket «Neptun forespørsel» er fasit for ledighet. Nettsiden spør regnearket direkte, og utleiekalenderen oppdateres fra regnearket | Admin jobber allerede i regnearket. Én fasit er enklere enn å synkronisere status til Supabase. Ingen ekstra kostnad |
