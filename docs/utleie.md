@@ -1,4 +1,4 @@
-# Utleie av Neptun – forespørselsskjema, ledighet og kalender
+# Utleie av Neptun – forespørselsskjema, ledighet, kalender og avbestilling
 
 Sist oppdatert: 10.12.2026
 
@@ -37,20 +37,42 @@ Medlemmer får 1 000 kr rabatt ved privat arrangement. Halv dag skiller ikke mel
 ## Regnearket «Neptun forespørsel»
 Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 
-| A | B | C | D | E | F | G | H | I | J | K | L | M | N |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status | Referanse | Leietype | Til dato | Kalender-ID |
+| A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status | Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon |
 
-Status: **Ny → Reservert / Venteliste → Godkjent**. *Ledig* brukes av admin ved behov. *Reservert* og *Godkjent* sperrer datoene.
+Status: **Ny → Reservert / Venteliste → Godkjent**. *Ledig* brukes av admin ved behov. *Reservert* og *Godkjent* sperrer datoene. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
 
 Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
 
 Menyen **Neptun** i regnearket:
 - **Sjekk og oppdater status:** behandler nye forespørsler (som før), og oppdaterer kalenderen etterpå.
 - **Oppdater utleiekalender:** gjør kalenderen lik arket med én gang.
+- **Behandle avbestillinger:** behandler rader med status Avbestilt eller Avlyst med én gang (skjer ellers automatisk).
 - **Slå på automatisk kalender (én gang):** se oppsett under.
 
 Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnearket, skal kopien oppdateres.
+
+## Avbestilling
+Reglene står på utleiesiden (`venueInfo.cancellation` i `src/siteConfig.ts`) og i skriptet (`AVBESTILLING_FRIST_DAGER` og `REDUSERT_REFUSJON`). Endres reglene, må begge stedene oppdateres.
+
+| Hvem | Når | Refusjon |
+|---|---|---|
+| Kunden avbestiller | 14 dager eller mer før første leiedag | Hele leiesummen |
+| Kunden avbestiller | Senere enn 14 dager før første leiedag | 50 % |
+| Foreningen avlyser | Når som helst | Hele leiesummen |
+
+Fristen regnes fra datoen status endres i arket. «14 dager eller mer» betyr at avbestilling 10. desember for leie 24. desember gir full refusjon.
+
+**Slik gjør admin det:**
+1. Kunden avbestiller på e-post til kontoret@soonsf.no med referansen sin.
+2. Sett status til **Avbestilt** på raden. Må foreningen avlyse, settes status til **Avlyst**.
+3. Skriptet fyller ut *Avbestilt dato* (O) og *Refusjon* (P), sender e-post til kunden med refusjonen, frigjør datoen på nettsiden og sletter hendelsen i kalenderen.
+4. Står noen på venteliste for en periode som overlapper, får admin en e-post med navnene (eldste først). Sett status *Reservert* på den som skal få tilbud.
+
+Skal refusjonen bli en annen enn skriptet har regnet ut (f.eks. etter avtale), endres kolonne P for hånd. E-posten er da allerede sendt, så kunden må få beskjed direkte. Selve tilbakebetalingen gjøres av økonomiansvarlig. Kolonne P viser hvor mye.
+
+En rad behandles bare én gang: når kolonne O er fylt ut, sendes ingen ny e-post.
 
 ## Utleiekalenderen (Google Kalender)
 - Hver rad med status *Reservert* eller *Godkjent* blir en heldagshendelse for hele leieperioden, med tittel som «Neptun utleid – Reservert (REF ABC12345)».
@@ -59,11 +81,11 @@ Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnear
 - Ikke rediger hendelsene i kalenderen. Endringer gjøres i arket, og kalenderen følger etter.
 
 ### Oppsett (én gang)
-1. Skriv `Kalender-ID` som overskrift i celle N1 i «Ark 1».
+1. Skriv overskriftene `Kalender-ID`, `Avbestilt dato` og `Refusjon` i cellene N1, O1 og P1 i «Ark 1».
 2. Finn kalender-ID-en: Google Kalender → tannhjulet ved utleiekalenderen → *Innstillinger og deling* → *Integrer kalender* → *Kalender-ID*. Kontoen som eier regnearket (kontoret@soonsf.no) må ha rett til å gjøre endringer i kalenderen.
 3. I Apps Script: *Prosjektinnstillinger* → *Skriptegenskaper* → legg til `UTLEIEKALENDER_ID` med kalender-ID-en som verdi.
 4. Lim inn det nye skriptet fra `apps-script/neptun-foresporsel.gs`, lagre, og velg *Implementer* → *Administrer implementeringer* → blyanten → *Versjon: Ny versjon* → *Implementer*. Nettapp-URL-en er den samme, så Netlify trenger ingen endring.
-5. Last regnearket på nytt og velg **Neptun → Slå på automatisk kalender (én gang)**. Godkjenn tilgangen til Google Kalender når du blir spurt.
+5. Last regnearket på nytt og velg **Neptun → Slå på automatisk kalender (én gang)**. Godkjenn tilgangen til Google Kalender når du blir spurt. Dette slår også på automatisk behandling av avbestillinger. Kjøres den på nytt, erstattes de gamle automatiske kjøringene, så ingenting dobles.
 
 ## Supabase
 - Prosjekt: `soonseilforening` (eies av kontoret@soonsf.no), region i EU.
@@ -95,6 +117,7 @@ Etter endring av miljøvariabler må siden bygges på nytt (Deploys → Trigger 
 ## Feilsøking
 - **Kalenderen i skjemaet vises ikke:** `/api/ledighet` fikk ikke svar fra regnearket. Skjemaet virker likevel, og admin sjekker ledigheten manuelt. Se Netlify → Logs → Functions → `utleie-ledighet`. Vanlig årsak: skriptet er ikke implementert som ny versjon etter at det ble endret.
 - **En dato vises ikke som opptatt:** sjekk at status er nøyaktig *Reservert* eller *Godkjent*, og at datoene står i kolonne B og M. Nettsiden kan være opptil et par minutter bak arket.
+- **Kunden fikk ikke e-post om avbestilling:** sjekk at kolonne O er fylt ut (da er raden behandlet), og se Apps Script → *Kjøringer*. Tøm kolonne O og velg **Neptun → Behandle avbestillinger** for å sende på nytt.
 - **Hendelsen kommer ikke i kalenderen:** sjekk at `UTLEIEKALENDER_ID` er riktig, og velg **Neptun → Oppdater utleiekalender**. Feil vises i Apps Script → *Kjøringer*.
 - **Skjemaet sier «Vi klarte ikke å ta imot forespørselen»:** både Supabase og Apps Script feilet. Se Netlify → Logs → Functions → `utleie-foresporsel`.
 - **Raden kommer ikke i arket:** sjekk at `APPS_SCRIPT_URL` er siste implementering, og at `APPS_SCRIPT_SECRET` er lik `NETTSIDE_SECRET`.

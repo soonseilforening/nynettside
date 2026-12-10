@@ -4,6 +4,8 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-10 | Avbestillingsregler for Neptun: 14 dager eller mer før leiedato gir full refusjon, senere gir 50 %. Avlyser foreningen, refunderes alt | Oppgitt av nettsideansvarlig 10.12.2026. Reglene vises på utleiesiden og brukes i e-posten ved avbestilling |
+| 2026-12-10 | Kunden avbestiller på e-post, og admin setter status Avbestilt i regnearket. Ingen avbestilling direkte på nettsiden foreløpig | Enkelt, og admin har oversikt. Selvbetjening kan vurderes senere |
 | 2026-12-10 | Regnearket «Neptun forespørsel» er fasit for ledighet. Nettsiden spør regnearket direkte, og utleiekalenderen oppdateres fra regnearket | Admin jobber allerede i regnearket. Én fasit er enklere enn å synkronisere status til Supabase. Ingen ekstra kostnad |
 | 2026-12-10 | Leietakerens navn står ikke i utleiekalenderen, bare status og referanse | Personvern: kalenderen kan bli delt bredere enn regnearket |
 | 2026-12-02 | Netlify oppgraderes fra gratisplan til Personal-plan (9 USD/mnd, 1 000 credits) | Gratisplanen (300 credits) ble nesten brukt opp på en uke. Når credits tar slutt på gratisplanen, stopper siden til neste måned. Det kan ikke skje etter lansering |

@@ -293,6 +293,7 @@ export type VenueInfo = {
   priceNote: string;
   memberDiscount: string;
   timing: string;
+  cancellation: string[];
   reservation2027: string;
   contactEmail: string;
   galleryImages: VenueGalleryImage[];
@@ -351,6 +352,13 @@ export const venueInfo: VenueInfo = {
     'Medlemmer av Soon Seilforening har 1 000 kr i rabatt ved leie til privat arrangement (selskap, konfirmasjon osv.).',
   timing:
     'Leietaker har tilgang til lokalet fra klokken 11:00 den dagen de skal leie og frem til klokken 09:00 neste dag, om ikke annet er avtalt. Det er ikke tillatt å oppholde seg i lokalet mellom klokken 02:00 og 06:00.',
+  // Samme regler brukes i e-posten ved avbestilling (apps-script/neptun-foresporsel.gs, AVBESTILLING_FRIST_DAGER)
+  cancellation: [
+    'Avbestilling 14 dager eller mer før leiedato: du får tilbake hele leiesummen.',
+    'Avbestilling senere enn 14 dager før leiedato: du får tilbake 50 % av leiesummen.',
+    'Dersom foreningen må avlyse, betaler vi tilbake hele leiesummen.',
+    'Avbestilling gjøres skriftlig på e-post til kontoret@soonsf.no. Oppgi referansen fra e-posten du har fått fra oss.',
+  ],
   reservation2027:
     'For datoer i 2027 åpner vi for booking i desember 2026, etter at foreningens egne arrangementer i 2027 er fastsatt. Alle forespørsler som kommer innen desember, blir satt på venteliste, og det vil bli gitt beskjed i desember om lokalet er ledig på ønsket dato.',
   contactEmail: 'kontoret@soonsf.no',

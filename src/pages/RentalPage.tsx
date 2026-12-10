@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Building2, Check, Users, Clock, Calendar, Wrench, Wine, Info, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Building2, Check, Users, Clock, Calendar, Wrench, Wine, Info, X, ChevronLeft, ChevronRight, CalendarX } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import RentalRequestForm from '@/components/RentalRequestForm';
 import { venueInfo, siteConfig } from '@/siteConfig';
@@ -190,6 +190,19 @@ export default function RentalPage() {
             <div>
               <h3 className="font-display text-base font-700 text-slate-900">Tidspunkter</h3>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{venueInfo.timing}</p>
+            </div>
+          </div>
+
+          {/* Cancellation */}
+          <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+            <CalendarX className="h-5 w-5 text-[#0C1C8C] shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-display text-base font-700 text-slate-900">Avbestilling</h3>
+              <ul className="mt-1.5 space-y-1 text-sm text-slate-600 leading-relaxed list-disc pl-4">
+                {venueInfo.cancellation.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </div>
           </div>
 

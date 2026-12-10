@@ -7,9 +7,11 @@
  *  A Mottatt i ark   B Ønsket dato (fra)   C Navn   D Adresse   E E-post   F Telefon
  *  G Formål          H Antall deltakere    I Medlem?  J Status  K Referanse
  *  L Leietype        M Til dato            N Kalender-ID (fylles ut av skriptet, ikke rør)
+ *  O Avbestilt dato  P Refusjon            (O og P fylles ut av skriptet ved avbestilling)
  *
  * Status: Ny → Reservert / Venteliste → Godkjent. «Ledig» brukes av admin ved behov.
  * Reservert og Godkjent sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
+ * Avbestilt (kunden avbestiller) og Avlyst (foreningen avlyser) frigjør datoen og sender e-post til kunden.
  *
  * Skriptegenskaper (Prosjektinnstillinger → Skriptegenskaper), aldri i koden:
  *  NETTSIDE_SECRET     Samme verdi som APPS_SCRIPT_SECRET i Netlify.
@@ -34,6 +36,13 @@ var KOL_FRA = 2;
 var KOL_STATUS = 10;
 var KOL_TIL = 13;
 var KOL_KALENDER_ID = 14;
+var KOL_AVBESTILT_DATO = 15;
+var KOL_REFUSJON = 16;
+
+// Avbestillingsregler. Samme regler står på nettsiden (src/siteConfig.ts, venueInfo.cancellation).
+// Avbestilt minst så mange dager før første leiedag: full refusjon. Senere: REDUSERT_REFUSJON.
+var AVBESTILLING_FRIST_DAGER = 14;
+var REDUSERT_REFUSJON = '50 %';
 
 // Navn i kalenderhendelsen? Av hensyn til personvern står bare status og referanse der som standard.
 // Sett til true hvis kalenderen bare deles med styret/utleieansvarlig.
@@ -149,6 +158,7 @@ function onOpen() {
     .createMenu('Neptun')
     .addItem('Sjekk og oppdater status', 'behandleNyeForesporsler')
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
+    .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
     .addSeparator()
     .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
     .addToUi();
@@ -311,22 +321,23 @@ function tilDato(iso) {
 }
 
 /**
- * Kjøres én gang fra menyen. Lager to automatiske kjøringer av synkroniserKalender:
- *  - når noen endrer status eller datoer i arket
- *  - hver time, i tilfelle en endring ikke ble fanget opp
+ * Kjøres én gang fra menyen (kan kjøres på nytt uten at noe dobles). Lager to automatiske kjøringer:
+ *  - vedRedigering: når noen endrer status eller datoer i arket
+ *  - timeligOppdatering: hver time, i tilfelle en endring ikke ble fanget opp
  */
 function installerTriggere() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     var f = t.getHandlerFunction();
-    if (f === 'vedRedigering' || f === 'synkroniserKalender') ScriptApp.deleteTrigger(t);
+    if (f === 'vedRedigering' || f === 'synkroniserKalender' || f === 'timeligOppdatering') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('vedRedigering').forSpreadsheet(SHEET_ID).onEdit().create();
-  ScriptApp.newTrigger('synkroniserKalender').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('timeligOppdatering').timeBased().everyHours(1).create();
   synkroniserKalender();
-  SpreadsheetApp.getUi().alert('Automatisk oppdatering av utleiekalenderen er slått på.');
+  SpreadsheetApp.getUi().alert('Automatisk oppdatering av utleiekalender og avbestillinger er slått på.');
 }
 
-// Kjøres automatisk ved endring i arket. Oppdaterer kalenderen hvis status eller datoer er endret.
+// Kjøres automatisk ved endring i arket. Behandler avbestillinger og oppdaterer kalenderen
+// hvis status eller datoer er endret.
 function vedRedigering(e) {
   if (!e || !e.range || e.range.getSheet().getName() !== SHEET_NAME) return;
   var forste = e.range.getColumn();
@@ -334,7 +345,119 @@ function vedRedigering(e) {
   var berort = [KOL_FRA, KOL_STATUS, KOL_TIL].some(function (k) {
     return k >= forste && k <= siste;
   });
-  if (berort) synkroniserKalender();
+  if (berort) {
+    behandleAvbestillinger();
+    synkroniserKalender();
+  }
+}
+
+/**
+ * Kjøres hver time: behandler avbestillinger som ikke er behandlet, og oppdaterer kalenderen.
+ */
+function timeligOppdatering() {
+  behandleAvbestillinger();
+  synkroniserKalender();
+}
+
+/**
+ * Går gjennom rader med status «Avbestilt» eller «Avlyst» som ikke er behandlet (kolonne O er tom):
+ *  - Avbestilt: refusjon etter fristen (full eller REDUSERT_REFUSJON), regnet fra i dag til første leiedag.
+ *  - Avlyst (foreningen avlyser): full refusjon.
+ * Fyller ut O (dato) og P (refusjon), sender e-post til kunden, og varsler admin
+ * hvis noen står på venteliste for perioden som ble ledig.
+ * Datoen frigjøres og kalenderhendelsen slettes av synkroniserKalender (begge statuser sperrer ikke).
+ */
+function behandleAvbestillinger() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+    var data = sheet.getDataRange().getValues();
+    var tz = spreadsheet.getSpreadsheetTimeZone();
+    var idag = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+
+    for (var i = 1; i < data.length; i++) {
+      var rad = data[i];
+      var status = String(rad[KOL_STATUS - 1] || '').trim().toLowerCase();
+      if (status !== 'avbestilt' && status !== 'avlyst') continue;
+      if (rad[KOL_AVBESTILT_DATO - 1]) continue; // Allerede behandlet
+
+      var p = periode(rad, tz);
+      var dagerFor = dagerMellom(idag, p.fra);
+      var full = status === 'avlyst' || dagerFor >= AVBESTILLING_FRIST_DAGER;
+      var refusjon = full ? '100 %' : REDUSERT_REFUSJON;
+
+      sheet.getRange(i + 1, KOL_AVBESTILT_DATO).setValue(idag);
+      sheet.getRange(i + 1, KOL_REFUSJON).setValue(refusjon);
+      rad[KOL_AVBESTILT_DATO - 1] = idag;
+
+      sendAvbestillingsEpost(rad, p, status, refusjon);
+      varsleOmVenteliste(data, i, p, tz);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sendAvbestillingsEpost(rad, p, status, refusjon) {
+  var epost = String(rad[4] || '').trim();
+  if (!epost) return;
+  var navn = String(rad[2] || '').trim() || 'deg';
+  var referanse = String(rad[10] || '').trim();
+  var visning = p.fra === p.til ? formaterVisning(p.fra) : formaterVisning(p.fra) + '–' + formaterVisning(p.til);
+
+  var tekst;
+  if (status === 'avlyst') {
+    tekst = 'Hei ' + navn + ',\n\nVi må dessverre avlyse leien av Neptun ' + visning + '. Vi beklager så mye.\n\n' +
+      'Har du betalt leie, får du tilbake hele leiesummen. Vi tar kontakt om tilbakebetalingen.';
+  } else if (refusjon === '100 %') {
+    tekst = 'Hei ' + navn + ',\n\nVi har registrert avbestillingen av leie av Neptun ' + visning + '.\n\n' +
+      'Avbestillingen er gjort ' + AVBESTILLING_FRIST_DAGER + ' dager eller mer før leiedato. ' +
+      'Har du betalt leie, får du tilbake hele leiesummen.';
+  } else {
+    tekst = 'Hei ' + navn + ',\n\nVi har registrert avbestillingen av leie av Neptun ' + visning + '.\n\n' +
+      'Avbestillingen er gjort senere enn ' + AVBESTILLING_FRIST_DAGER + ' dager før leiedato. ' +
+      'Etter leievilkårene får du tilbake ' + REDUSERT_REFUSJON + ' av leiesummen.';
+  }
+  tekst += SIGNATUR;
+
+  var tittel = (status === 'avlyst' ? 'Avlysning av leie' : 'Avbestilling av leie') + (referanse ? '. REF: ' + referanse : '');
+  try {
+    GmailApp.sendEmail(epost, tittel, tekst, { from: AVSENDER_ALIAS, bcc: BCC_EPOST });
+  } catch (feil) {
+    GmailApp.sendEmail(epost, tittel, tekst, { bcc: BCC_EPOST });
+  }
+}
+
+// Sier fra til admin hvis noen står på venteliste for en periode som overlapper den som ble ledig.
+function varsleOmVenteliste(data, ledigRad, p, tz) {
+  var venteliste = [];
+  for (var j = 1; j < data.length; j++) {
+    if (j === ledigRad) continue;
+    if (String(data[j][KOL_STATUS - 1] || '').trim().toLowerCase() !== 'venteliste') continue;
+    var pj = periode(data[j], tz);
+    if (pj.fra && p.fra <= pj.til && pj.fra <= p.til) {
+      venteliste.push('- ' + String(data[j][2] || '').trim() + ' (' + pj.fra + (pj.til !== pj.fra ? ' – ' + pj.til : '') +
+        ', mottatt ' + Utilities.formatDate(new Date(data[j][0]), tz, 'dd.MM.yyyy') + ')');
+    }
+  }
+  if (!venteliste.length) return;
+  MailApp.sendEmail(
+    ADMIN_EPOST,
+    'Neptun ledig: ' + venteliste.length + ' på venteliste (' + p.fra + ')',
+    'Perioden ' + p.fra + (p.til !== p.fra ? ' – ' + p.til : '') + ' er blitt ledig etter en avbestilling.\n\n' +
+      'Disse står på venteliste (eldste først):\n' + venteliste.join('\n') + '\n\n' +
+      'Åpne regnearket «Neptun forespørsel» og sett status Reservert på den som skal få tilbud.'
+  );
+}
+
+// Antall dager fra a til b ("yyyy-MM-dd"). Negativt hvis b er før a.
+function dagerMellom(a, b) {
+  var da = a.split('-'), db = b.split('-');
+  var ta = Date.UTC(Number(da[0]), Number(da[1]) - 1, Number(da[2]));
+  var tb = Date.UTC(Number(db[0]), Number(db[1]) - 1, Number(db[2]));
+  return Math.round((tb - ta) / 86400000);
 }
 
 // Fra- og til-dato for en rad som "yyyy-MM-dd". Mangler til-dato (Wix-rader), er det én dag.
