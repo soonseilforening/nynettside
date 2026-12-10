@@ -484,10 +484,17 @@ function installerTriggere() {
   });
   var merket = klargjorEksisterendeRader(); // Bare første gang: gamle avbestillinger får ingen e-post
   ScriptApp.newTrigger('vedRedigering').forSpreadsheet(SHEET_ID).onEdit().create();
-  ScriptApp.newTrigger('timeligOppdatering').timeBased().everyHours(1).create();
+  var timeligFeil = '';
+  try {
+    ScriptApp.newTrigger('timeligOppdatering').timeBased().everyHours(1).create();
+  } catch (feil) {
+    // Google gir av og til en midlertidig tjenerfeil her. Kjør menyvalget på nytt, eller legg den inn for hånd.
+    timeligFeil = '\n\nOBS: Den timelige kjøringen ble ikke laget (' + feil.message + '). Kjør menyvalget på nytt om litt, ' +
+      'eller legg den inn under Utløsere: timeligOppdatering, tidsstyrt, hver time.';
+  }
   synkroniserKalender();
   SpreadsheetApp.getUi().alert(
-    'Automatisk oppdatering av utleiekalender og avbestillinger er slått på.' +
+    'Automatisk oppdatering av utleiekalender og avbestillinger er slått på.' + timeligFeil +
       (merket ? '\n\n' + merket + ' gamle avbestillinger er merket som behandlet og får ingen e-post.' : '') +
       (iTestmodus() ? '\n\nTESTMODUS er på: all e-post går bare til TEST_EPOST.' : '')
   );
