@@ -1,15 +1,20 @@
 // Tar imot utleieforespørsler fra skjemaet på /utleielokale.
 // 1. Sjekker forespørselen med de samme reglene som skjemaet (src/lib/rental.ts).
-// 2. Lagrer den i Supabase (tabellen rental_requests).
-// 3. Sender den til Apps Script i regnearket «Neptun forespørsel».
+// 2. Sjekker at datoene ikke er opptatt i regnearket «Neptun forespørsel».
+// 3. Lagrer den i Supabase (tabellen rental_requests).
+// 4. Sender den til Apps Script i regnearket.
 // Nøklene ligger som miljøvariabler i Netlify, aldri i koden. Se docs/utleie.md.
 
 import {
+  bookedConflictMessage,
   endDateFor,
+  findConflict,
   getRentalType,
   validateRentalRequest,
+  type BookedRange,
   type RentalRequestInput,
 } from '../../src/lib/rental';
+import { fetchBookedRanges } from '../../src/lib/rentalAvailability';
 
 export const config = { path: '/api/utleie' };
 
@@ -51,6 +56,11 @@ export default async (req: Request) => {
     isMember: Boolean(input.isMember),
   };
 
+  // Avvis datoer som allerede er opptatt (Reservert eller Godkjent i regnearket).
+  // Får vi ikke svar fra regnearket, tas forespørselen imot likevel. Admin sjekker uansett ledigheten.
+  const conflict = await checkBooked(request.startDate, request.endDate);
+  if (conflict) return json({ ok: false, field: 'startDate', message: bookedConflictMessage(conflict) }, 409);
+
   const [savedToDb, savedToSheet] = await Promise.all([saveToSupabase(request), sendToSheet(request)]);
 
   if (!savedToDb && !savedToSheet) {
@@ -74,6 +84,14 @@ type CleanRequest = {
   participants: number;
   isMember: boolean;
 };
+
+async function checkBooked(startDate: string, endDate: string): Promise<BookedRange | undefined> {
+  const url = Netlify.env.get('APPS_SCRIPT_URL');
+  const secret = Netlify.env.get('APPS_SCRIPT_SECRET');
+  if (!url || !secret) return undefined;
+  const booked = await fetchBookedRanges(url, secret);
+  return booked ? findConflict(startDate, endDate, booked) : undefined;
+}
 
 async function saveToSupabase(r: CleanRequest): Promise<boolean> {
   const url = Netlify.env.get('SUPABASE_URL');

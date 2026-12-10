@@ -1,14 +1,21 @@
-# Utleie av Neptun – forespørselsskjema
+# Utleie av Neptun – forespørselsskjema, ledighet og kalender
 
-Sist oppdatert: 24.11.2026
+Sist oppdatert: 10.12.2026
 
 ## Kort fortalt
-Kunden fyller ut skjemaet på `/utleielokale`. Forespørselen lagres i Supabase og havner som en ny rad i regnearket **«Neptun forespørsel»** med status *Ny*. Admin får e-post og behandler forespørselen i regnearket som før, med menyen **Neptun → Sjekk og oppdater status**.
+Kunden ser hvilke datoer som er opptatt i en kalender i skjemaet på `/utleielokale`, og kan bare sende forespørsel på ledige datoer. Forespørselen lagres i Supabase og havner som en ny rad i regnearket **«Neptun forespørsel»** med status *Ny*. Admin får e-post og behandler forespørselen i regnearket som før, med menyen **Neptun → Sjekk og oppdater status**.
+
+**Regnearket er fasit.** Rader med status *Reservert* eller *Godkjent* sperrer datoene. De vises som opptatt på nettsiden og legges automatisk i utleiekalenderen i Google Kalender. Settes status til noe annet (f.eks. *Ledig* eller *Avbestilt*), blir datoen ledig og hendelsen fjernes fra kalenderen.
 
 ```
-Skjema (nettleser) → Netlify-funksjon /api/utleie → Supabase (rental_requests)
-                                                  → Apps Script → Google Sheet → e-post til admin
+Forespørsel:  Skjema → /api/utleie → sjekker ledighet i regnearket
+                                   → Supabase (rental_requests)
+                                   → Apps Script → Google Sheet → e-post til admin
+Ledighet:     Skjema → /api/ledighet → Apps Script → opptatte datoer (bare datoer, ingen navn)
+Kalender:     Statusendring i arket → Apps Script → utleiekalenderen i Google Kalender
 ```
+
+Statusen i Supabase oppdateres ikke. Supabase er et arkiv over innkomne forespørsler, mens regnearket viser hva som faktisk gjelder.
 
 Kostnad: gratis (Netlify, Supabase og Google Apps Script på gratisnivå).
 
@@ -30,13 +37,33 @@ Medlemmer får 1 000 kr rabatt ved privat arrangement. Halv dag skiller ikke mel
 ## Regnearket «Neptun forespørsel»
 Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 
-| A | B | C | D | E | F | G | H | I | J | K | L | M |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status | Referanse | Leietype | Til dato |
+| A | B | C | D | E | F | G | H | I | J | K | L | M | N |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mottatt i ark | Ønsket dato (fra) | Navn | Adresse | E-post | Telefon | Formål | Antall deltakere | Medlem? | Status | Referanse | Leietype | Til dato | Kalender-ID |
 
 Status: **Ny → Reservert / Venteliste → Godkjent**. *Ledig* brukes av admin ved behov. *Reservert* og *Godkjent* sperrer datoene.
 
+Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
+
+Menyen **Neptun** i regnearket:
+- **Sjekk og oppdater status:** behandler nye forespørsler (som før), og oppdaterer kalenderen etterpå.
+- **Oppdater utleiekalender:** gjør kalenderen lik arket med én gang.
+- **Slå på automatisk kalender (én gang):** se oppsett under.
+
 Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnearket, skal kopien oppdateres.
+
+## Utleiekalenderen (Google Kalender)
+- Hver rad med status *Reservert* eller *Godkjent* blir en heldagshendelse for hele leieperioden, med tittel som «Neptun utleid – Reservert (REF ABC12345)».
+- Navnet på leietakeren står ikke i kalenderen, av hensyn til personvern. Skal kalenderen bare deles med styret og utleieansvarlig, kan `VIS_NAVN_I_KALENDER` settes til `true` i skriptet.
+- Kalenderen oppdateres når status eller datoer endres i arket, og i tillegg automatisk hver time.
+- Ikke rediger hendelsene i kalenderen. Endringer gjøres i arket, og kalenderen følger etter.
+
+### Oppsett (én gang)
+1. Skriv `Kalender-ID` som overskrift i celle N1 i «Ark 1».
+2. Finn kalender-ID-en: Google Kalender → tannhjulet ved utleiekalenderen → *Innstillinger og deling* → *Integrer kalender* → *Kalender-ID*. Kontoen som eier regnearket (kontoret@soonsf.no) må ha rett til å gjøre endringer i kalenderen.
+3. I Apps Script: *Prosjektinnstillinger* → *Skriptegenskaper* → legg til `UTLEIEKALENDER_ID` med kalender-ID-en som verdi.
+4. Lim inn det nye skriptet fra `apps-script/neptun-foresporsel.gs`, lagre, og velg *Implementer* → *Administrer implementeringer* → blyanten → *Versjon: Ny versjon* → *Implementer*. Nettapp-URL-en er den samme, så Netlify trenger ingen endring.
+5. Last regnearket på nytt og velg **Neptun → Slå på automatisk kalender (én gang)**. Godkjenn tilgangen til Google Kalender når du blir spurt.
 
 ## Supabase
 - Prosjekt: `soonseilforening` (eies av kontoret@soonsf.no), region i EU.
@@ -66,6 +93,9 @@ Etter endring av miljøvariabler må siden bygges på nytt (Deploys → Trigger 
 - Skjemaet har et skjult felt (honeypot) som stopper enkle spam-roboter.
 
 ## Feilsøking
+- **Kalenderen i skjemaet vises ikke:** `/api/ledighet` fikk ikke svar fra regnearket. Skjemaet virker likevel, og admin sjekker ledigheten manuelt. Se Netlify → Logs → Functions → `utleie-ledighet`. Vanlig årsak: skriptet er ikke implementert som ny versjon etter at det ble endret.
+- **En dato vises ikke som opptatt:** sjekk at status er nøyaktig *Reservert* eller *Godkjent*, og at datoene står i kolonne B og M. Nettsiden kan være opptil et par minutter bak arket.
+- **Hendelsen kommer ikke i kalenderen:** sjekk at `UTLEIEKALENDER_ID` er riktig, og velg **Neptun → Oppdater utleiekalender**. Feil vises i Apps Script → *Kjøringer*.
 - **Skjemaet sier «Vi klarte ikke å ta imot forespørselen»:** både Supabase og Apps Script feilet. Se Netlify → Logs → Functions → `utleie-foresporsel`.
 - **Raden kommer ikke i arket:** sjekk at `APPS_SCRIPT_URL` er siste implementering, og at `APPS_SCRIPT_SECRET` er lik `NETTSIDE_SECRET`.
 - **Feilrader i arket** (kolonne B = «FEIL») viser feilmeldingen fra skriptet.

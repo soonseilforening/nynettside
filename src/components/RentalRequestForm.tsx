@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import AvailabilityCalendar from '@/components/AvailabilityCalendar';
 import {
   MEMBER_DISCOUNT_NOK,
+  bookedConflictMessage,
   endDateFor,
+  findConflict,
   formatDateNo,
   formatPriceNok,
   getRentalType,
   rentalTypes,
   validStartDaysText,
   validateRentalRequest,
+  type BookedRange,
   type RentalRequestInput,
 } from '@/lib/rental';
 
@@ -40,6 +44,23 @@ export default function RentalRequestForm({ contactEmail }: Props) {
   const [form, setForm] = useState<RentalRequestInput>(empty);
   const [error, setError] = useState<{ field: string; message: string } | null>(null);
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  // Opptatte datoer fra regnearket. null = ikke hentet (eller feilet): da sjekker admin ledigheten manuelt.
+  const [booked, setBooked] = useState<BookedRange[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ledighet')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ok && Array.isArray(data.booked)) setBooked(data.booked);
+      })
+      .catch(() => {
+        /* Kalenderen vises ikke. Skjemaet virker som før. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const set = <K extends keyof RentalRequestInput>(key: K, value: RentalRequestInput[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -57,9 +78,13 @@ export default function RentalRequestForm({ contactEmail }: Props) {
     );
     if (!check.ok && check.field === 'startDate') return { error: check.message };
     const end = endDateFor(type, form.startDate);
+    const conflict = booked ? findConflict(form.startDate, end, booked) : undefined;
+    if (conflict) return { error: bookedConflictMessage(conflict) };
     const period = end === form.startDate ? formatDateNo(form.startDate) : `${formatDateNo(form.startDate)} – ${formatDateNo(end)}`;
     return { period, price: formatPriceNok(type.priceNok) };
-  }, [type, form]);
+  }, [type, form, booked]);
+
+  const selectedEnd = type && form.startDate ? endDateFor(type, form.startDate) : form.startDate;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,6 +92,12 @@ export default function RentalRequestForm({ contactEmail }: Props) {
     if (!check.ok) {
       setError({ field: check.field, message: check.message });
       document.getElementById(`rental-${check.field}`)?.focus();
+      return;
+    }
+    const conflict = booked ? findConflict(form.startDate, selectedEnd, booked) : undefined;
+    if (conflict) {
+      setError({ field: 'startDate', message: bookedConflictMessage(conflict) });
+      document.getElementById('rental-startDate')?.focus();
       return;
     }
     setState('sending');
@@ -146,6 +177,18 @@ export default function RentalRequestForm({ contactEmail }: Props) {
           value={form.startDate}
           onChange={(e) => set('startDate', e.target.value)}
         />
+        {booked && (
+          <div className="mt-3">
+            <AvailabilityCalendar
+              booked={booked}
+              today={todayLocal()}
+              type={type}
+              selectedStart={form.startDate}
+              selectedEnd={selectedEnd}
+              onSelect={(date) => set('startDate', date)}
+            />
+          </div>
+        )}
         {fieldError('startDate')}
         {summary && 'error' in summary && error?.field !== 'startDate' && (
           <p className="mt-1 text-sm text-amber-700">{summary.error}</p>
@@ -160,7 +203,11 @@ export default function RentalRequestForm({ contactEmail }: Props) {
                 Medlemmer får {formatPriceNok(MEMBER_DISCOUNT_NOK)} i rabatt ved privat arrangement.
               </p>
             )}
-            <p className="mt-1 text-xs text-slate-500">Vi bekrefter om datoen er ledig når vi har behandlet forespørselen.</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {booked
+                ? 'Datoen ser ledig ut. Vi bekrefter når vi har behandlet forespørselen.'
+                : 'Vi bekrefter om datoen er ledig når vi har behandlet forespørselen.'}
+            </p>
           </div>
         )}
       </div>

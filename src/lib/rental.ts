@@ -73,6 +73,24 @@ export function formatPriceNok(amount: number): string {
   return `${amount.toLocaleString('nb-NO').replace(/\s/g, ' ')} kr`;
 }
 
+// Opptatte perioder, slik /api/ledighet sender dem: bare datoer, ingen personopplysninger.
+// Kommer fra regnearket «Neptun forespørsel» (rader med status Reservert eller Godkjent).
+export type BookedRange = { from: string; to: string };
+
+// To perioder overlapper hvis den ene starter før den andre slutter (datoene er "YYYY-MM-DD").
+export function findConflict(startDate: string, endDate: string, booked: BookedRange[]): BookedRange | undefined {
+  return booked.find((b) => startDate <= b.to && b.from <= endDate);
+}
+
+export function isDateBooked(date: string, booked: BookedRange[]): boolean {
+  return booked.some((b) => b.from <= date && date <= b.to);
+}
+
+export function bookedConflictMessage(conflict: BookedRange): string {
+  const period = conflict.from === conflict.to ? formatDateNo(conflict.from) : `${formatDateNo(conflict.from)} – ${formatDateNo(conflict.to)}`;
+  return `Lokalet er dessverre opptatt ${period}. Velg en annen dato.`;
+}
+
 export type RentalRequestInput = {
   rentalType: string;
   startDate: string;

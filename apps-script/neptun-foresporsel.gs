@@ -6,12 +6,17 @@
  * Kolonner i «Ark 1»:
  *  A Mottatt i ark   B Ønsket dato (fra)   C Navn   D Adresse   E E-post   F Telefon
  *  G Formål          H Antall deltakere    I Medlem?  J Status  K Referanse
- *  L Leietype        M Til dato
+ *  L Leietype        M Til dato            N Kalender-ID (fylles ut av skriptet, ikke rør)
  *
  * Status: Ny → Reservert / Venteliste → Godkjent. «Ledig» brukes av admin ved behov.
+ * Reservert og Godkjent sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
  *
- * Hemmelig nøkkel: ligger i Prosjektinnstillinger → Skriptegenskaper som NETTSIDE_SECRET.
- * Samme verdi ligger i Netlify som APPS_SCRIPT_SECRET. Den skal aldri stå i koden.
+ * Skriptegenskaper (Prosjektinnstillinger → Skriptegenskaper), aldri i koden:
+ *  NETTSIDE_SECRET     Samme verdi som APPS_SCRIPT_SECRET i Netlify.
+ *  UTLEIEKALENDER_ID   Kalender-ID til utleiekalenderen (Google Kalender → Innstillinger for kalenderen
+ *                      → Integrer kalender → Kalender-ID). Mangler den, oppdateres ingen kalender.
+ *
+ * Første gang: velg Neptun → Slå på automatisk kalender én gang og godkjenn tilgangen.
  */
 
 var SHEET_ID = '1zM-yr03H1kWHxnGNC2DznF36az6hvbSe-oIC5u_A2m4';
@@ -23,6 +28,16 @@ var SIGNATUR = '\n\nVennlig hilsen\nUtleieansvarlig\nSoon Seilforening';
 
 // Statuser som sperrer en dato for andre leietakere
 var SPERRENDE_STATUSER = ['reservert', 'godkjent'];
+
+// Kolonnenumre (1 = A)
+var KOL_FRA = 2;
+var KOL_STATUS = 10;
+var KOL_TIL = 13;
+var KOL_KALENDER_ID = 14;
+
+// Navn i kalenderhendelsen? Av hensyn til personvern står bare status og referanse der som standard.
+// Sett til true hvis kalenderen bare deles med styret/utleieansvarlig.
+var VIS_NAVN_I_KALENDER = false;
 
 function hentArk() {
   return SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
@@ -46,6 +61,10 @@ function doPost(e) {
       var forventet = PropertiesService.getScriptProperties().getProperty('NETTSIDE_SECRET');
       if (!forventet || json.secret !== forventet) {
         return svar({ status: 'avvist' });
+      }
+      // Nettsiden spør hvilke datoer som er opptatt. Svaret har bare datoer, ingen personopplysninger.
+      if (json.action === 'ledighet') {
+        return svar({ status: 'suksess', opptatt: opptattePerioder() });
       }
       rad = {
         dato: json.startDate || '',
@@ -79,7 +98,7 @@ function doPost(e) {
       };
     }
 
-    // Ledighet sjekkes ikke her, men når admin kjører «Sjekk og oppdater status».
+    // Nettsiden stopper datoer som allerede er opptatt. Endelig sjekk skjer når admin kjører «Sjekk og oppdater status».
     hentArk().appendRow([
       new Date(), rad.dato, rad.navn, rad.adresse, rad.epost, rad.telefon,
       rad.formal, rad.deltakere, rad.medlem, 'Ny', '', rad.leietype, rad.tilDato,
@@ -104,10 +123,34 @@ function doPost(e) {
   }
 }
 
+/**
+ * Perioder som sperrer lokalet fra i dag og framover (status Reservert eller Godkjent).
+ * Brukes av nettsiden (/api/ledighet). Returnerer [{ fra: 'yyyy-MM-dd', til: 'yyyy-MM-dd' }].
+ */
+function opptattePerioder() {
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var data = spreadsheet.getSheetByName(SHEET_NAME).getDataRange().getValues();
+  var tz = spreadsheet.getSpreadsheetTimeZone();
+  var idag = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var perioder = [];
+  for (var i = 1; i < data.length; i++) {
+    var status = String(data[i][KOL_STATUS - 1] || '').trim().toLowerCase();
+    if (SPERRENDE_STATUSER.indexOf(status) === -1) continue;
+    var p = periode(data[i], tz);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.fra) || !/^\d{4}-\d{2}-\d{2}$/.test(p.til)) continue;
+    if (p.til < idag) continue;
+    perioder.push({ fra: p.fra, til: p.til });
+  }
+  return perioder;
+}
+
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Neptun')
     .addItem('Sjekk og oppdater status', 'behandleNyeForesporsler')
+    .addItem('Oppdater utleiekalender', 'synkroniserKalender')
+    .addSeparator()
+    .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
     .addToUi();
 }
 
@@ -173,6 +216,125 @@ function behandleNyeForesporsler() {
       }
     }
   }
+
+  synkroniserKalender();
+}
+
+/**
+ * Holder utleiekalenderen lik regnearket:
+ *  - Reservert / Godkjent: hendelse for hele perioden lages, eller flyttes hvis datoene er endret.
+ *  - Alle andre statuser (Ny, Venteliste, Ledig, Avbestilt …): hendelsen slettes.
+ * Kalender-ID-en til hver hendelse lagres i kolonne N, så skriptet finner den igjen.
+ */
+function synkroniserKalender() {
+  var kalenderId = PropertiesService.getScriptProperties().getProperty('UTLEIEKALENDER_ID');
+  if (!kalenderId) {
+    Logger.log('UTLEIEKALENDER_ID mangler i skriptegenskapene. Kalenderen oppdateres ikke.');
+    return;
+  }
+  var kalender = CalendarApp.getCalendarById(kalenderId);
+  if (!kalender) throw new Error('Fant ikke utleiekalenderen. Sjekk UTLEIEKALENDER_ID og at kontoen har tilgang.');
+
+  // Hindrer at to kjøringer samtidig lager doble hendelser
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+    var data = sheet.getDataRange().getValues();
+    var tz = spreadsheet.getSpreadsheetTimeZone();
+
+    for (var i = 1; i < data.length; i++) {
+      var rad = data[i];
+      var status = String(rad[KOL_STATUS - 1] || '').trim();
+      var sperrer = SPERRENDE_STATUSER.indexOf(status.toLowerCase()) !== -1;
+      var hendelseId = String(rad[KOL_KALENDER_ID - 1] || '').trim();
+      var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
+      var p = periode(rad, tz);
+      var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
+
+      if (!sperrer || !gyldigPeriode) {
+        if (hendelse) hendelse.deleteEvent();
+        if (hendelseId) sheet.getRange(i + 1, KOL_KALENDER_ID).setValue('');
+        continue;
+      }
+
+      var start = tilDato(p.fra);
+      var sluttEksklusiv = tilDato(p.til);
+      sluttEksklusiv.setDate(sluttEksklusiv.getDate() + 1); // Heldagshendelser slutter dagen etter
+      var tittel = kalenderTittel(rad, status);
+      var beskrivelse = kalenderBeskrivelse(rad);
+
+      if (!hendelse) {
+        hendelse = kalender.createAllDayEvent(tittel, start, sluttEksklusiv, { description: beskrivelse });
+        sheet.getRange(i + 1, KOL_KALENDER_ID).setValue(hendelse.getId());
+        continue;
+      }
+      if (hendelse.getTitle() !== tittel) hendelse.setTitle(tittel);
+      if (hendelse.getDescription() !== beskrivelse) hendelse.setDescription(beskrivelse);
+      var gammelStart = Utilities.formatDate(hendelse.getAllDayStartDate(), tz, 'yyyy-MM-dd');
+      var gammelSlutt = Utilities.formatDate(hendelse.getAllDayEndDate(), tz, 'yyyy-MM-dd');
+      var nySlutt = Utilities.formatDate(sluttEksklusiv, tz, 'yyyy-MM-dd');
+      if (gammelStart !== p.fra || gammelSlutt !== nySlutt) hendelse.setAllDayDates(start, sluttEksklusiv);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function hentHendelse(kalender, id) {
+  try {
+    return kalender.getEventById(id); // null hvis hendelsen er slettet i kalenderen
+  } catch (feil) {
+    return null;
+  }
+}
+
+function kalenderTittel(rad, status) {
+  var referanse = String(rad[10] || '').trim();
+  var navn = VIS_NAVN_I_KALENDER ? String(rad[2] || '').trim() : '';
+  return 'Neptun utleid – ' + status + (navn ? ' – ' + navn : '') + (referanse ? ' (REF ' + referanse + ')' : '');
+}
+
+function kalenderBeskrivelse(rad) {
+  var linjer = [];
+  if (rad[10]) linjer.push('Referanse: ' + rad[10]);
+  if (rad[11]) linjer.push('Leietype: ' + rad[11]);
+  linjer.push('Detaljer står i regnearket «Neptun forespørsel». Oppdateres automatisk, ikke rediger her.');
+  return linjer.join('\n');
+}
+
+// "yyyy-MM-dd" → Date ved midnatt i skriptets tidssone
+function tilDato(iso) {
+  var d = iso.split('-');
+  return new Date(Number(d[0]), Number(d[1]) - 1, Number(d[2]));
+}
+
+/**
+ * Kjøres én gang fra menyen. Lager to automatiske kjøringer av synkroniserKalender:
+ *  - når noen endrer status eller datoer i arket
+ *  - hver time, i tilfelle en endring ikke ble fanget opp
+ */
+function installerTriggere() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var f = t.getHandlerFunction();
+    if (f === 'vedRedigering' || f === 'synkroniserKalender') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('vedRedigering').forSpreadsheet(SHEET_ID).onEdit().create();
+  ScriptApp.newTrigger('synkroniserKalender').timeBased().everyHours(1).create();
+  synkroniserKalender();
+  SpreadsheetApp.getUi().alert('Automatisk oppdatering av utleiekalenderen er slått på.');
+}
+
+// Kjøres automatisk ved endring i arket. Oppdaterer kalenderen hvis status eller datoer er endret.
+function vedRedigering(e) {
+  if (!e || !e.range || e.range.getSheet().getName() !== SHEET_NAME) return;
+  var forste = e.range.getColumn();
+  var siste = forste + e.range.getNumColumns() - 1;
+  var berort = [KOL_FRA, KOL_STATUS, KOL_TIL].some(function (k) {
+    return k >= forste && k <= siste;
+  });
+  if (berort) synkroniserKalender();
 }
 
 // Fra- og til-dato for en rad som "yyyy-MM-dd". Mangler til-dato (Wix-rader), er det én dag.

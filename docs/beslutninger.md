@@ -4,6 +4,8 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-10 | Regnearket «Neptun forespørsel» er fasit for ledighet. Nettsiden spør regnearket direkte, og utleiekalenderen oppdateres fra regnearket | Admin jobber allerede i regnearket. Én fasit er enklere enn å synkronisere status til Supabase. Ingen ekstra kostnad |
+| 2026-12-10 | Leietakerens navn står ikke i utleiekalenderen, bare status og referanse | Personvern: kalenderen kan bli delt bredere enn regnearket |
 | 2026-12-02 | Netlify oppgraderes fra gratisplan til Personal-plan (9 USD/mnd, 1 000 credits) | Gratisplanen (300 credits) ble nesten brukt opp på en uke. Når credits tar slutt på gratisplanen, stopper siden til neste måned. Det kan ikke skje etter lansering |
 | 2026-12-02 | Utvikling skjer på branchen `utvikling`. Bare samlede pull requests går til `main` | Forhåndsvisninger er gratis, men hver publisering til `main` koster 15 credits. Se «Arbeidsflyt» i `docs/arkitektur.md` |
 | 2026-11-25 | Ny nettside lanseres samtidig med overgangen til Google Workspace, planlagt rundt årsskiftet | Funksjonsadressene på siden (bl.a. nye jolle@ og drake@soonsf.no) skal ligge i Google Workspace, ikke Office 365 |
