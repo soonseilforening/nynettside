@@ -215,7 +215,38 @@ Testmodus hindrer e-post, men statuser i arket endres fortsatt. Kjører du «Sje
 
 Forespørsler fra forhåndsvisningen lagres også i Supabase, i den samme tabellen som de ekte. Det gjør ikke noe, men de kan slettes etterpå i Supabase → Table Editor.
 
-**Ta i bruk i det ekte arket** når testen er godkjent: lim inn skriptet, sett `UTLEIEKALENDER_ID` og `TEST_EPOST`, og kjør **Neptun → Slå på automatisk kalender (én gang)**. Kontroller at gamle avbestillinger er merket, og sett `TESTMODUS` = `av` til slutt. Fjern verdiene for *Deploy Previews* i Netlify, eller la dem stå og bruk kopien til senere tester.
+## Ta i bruk i det ekte arket (sjekkliste)
+
+Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på et rolig tidspunkt, og si fra til kontoret først.
+
+**Før du bytter skript**
+1. Åpne Apps Script i det ekte arket → *Implementer* → *Administrer implementeringer*. Noter hvilken nettapp som er aktiv. **Ikke slett den.** Wix og Netlify bruker URL-en dens.
+2. Behandle alle rader med status *Ny* med det gamle skriptet først. Det nye skriptet starter i testmodus, og «Sjekk og oppdater status» ville da satt dem til Reservert uten at kunden får svar.
+3. Flytt eventuelle rader som ligger langt nede i arket, opp rett under de andre.
+4. Skriv overskriftene i N1–Y1 (se tabellen øverst). Legg avkrysningsbokser bare i S, fra S2 og nedover.
+
+**Skriptegenskaper i det ekte arket.** `NETTSIDE_SECRET` finnes fra før og skal ikke endres. Legg til:
+- `TEST_EPOST`: din egen adresse. Testmodus er på helt til punkt 11.
+- `UTLEIEKALENDER_ID`: kalenderen som skal brukes. Anbefaling: lag en **ny** kalender («Neptun utleie»). Skriver Wix fortsatt til den gamle utleiekalenderen, blir det doble hendelser hvis begge bruker samme kalender.
+- `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN`
+- `NETTSIDE_URL`: `https://soonseilforening.netlify.app` (se merknaden under)
+- `FAKTURA_EPOST`: valgfri, f.eks. økonomiansvarlig
+- `SHEET_ID` skal **ikke** settes i det ekte arket.
+
+**Bytt skript**
+5. Lim inn `apps-script/neptun-foresporsel.gs` fra branchen `utvikling` (ca. 1 000 linjer) og lagre.
+6. *Administrer implementeringer* → blyanten på den aktive nettappen → **Ny versjon** → *Implementer*. URL-en blir den samme, så Wix og Netlify trenger ingen endring.
+7. Last arket på nytt. Menyen heter nå **Neptun (TESTMODUS)**.
+8. Velg **Slå på automatisk kalender (én gang)**. Sjekk at gamle avbestillinger er merket «Før nytt system» i kolonne O, og at det står `vedRedigering` og `timeligOppdatering` under *Utløsere*.
+
+**Kontroller**
+9. Send en forespørsel fra Wix-skjemaet med «TEST» i navnet. Den skal komme rett under de andre radene, og du skal få e-post merket «[TEST …]».
+10. Sjekk at kalenderen har hendelser for kommende reservasjoner og at prisene er fylt inn i Q.
+11. Sett skriptegenskapen `TESTMODUS` = `av`. Send en ny test fra Wix. Nå skal kontoret få e-posten. Slett testradene.
+
+**Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Send ikke kontrakter til ekte kunder med «Send kontrakt» før siden er åpen for alle. Bruk dagens kontraktsrutine fram til da. Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
+
+**Etterpå:** La testkopien stå, og bruk den til senere tester. `APPS_SCRIPT_URL` og `APPS_SCRIPT_SECRET` for *Deploy Previews* kan stå som de er. Får «Neste publisering» et nytt nummer, må `NETTSIDE_URL` i testkopien oppdateres.
 
 ## Feilsøking
 - **Ny forespørsel vises ikke i arket, men kontoret fikk e-post:** eldre versjoner av skriptet (før 10.12.2026) la nye rader under den siste raden med innhold i *noen* kolonne. Avkrysningsbokser og formler langt ned gjorde at radene havnet langt nede. Den nye versjonen legger raden rett under den siste raden med noe i kolonne A. Ligger det rader langt nede fra før, klipper du dem ut og limer dem inn rett under de andre.
