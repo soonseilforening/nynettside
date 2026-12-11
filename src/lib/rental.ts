@@ -105,6 +105,15 @@ export type RentalRequestInput = {
   website?: string; // Honeypot: skal være tom. Fylles bare ut av spam-roboter.
 };
 
+// Siste dato det kan bookes for via skjemaet (hele leieperioden må være innenfor).
+// Foreningens egne arrangementer for året etter legges rett inn i regnearket og påvirkes ikke.
+// Endres hvert år når neste års booking åpnes (se docs/utleie.md).
+export const LAST_BOOKABLE_DATE = '2027-12-31';
+
+export function lastBookableText(): string {
+  return `Vi tar foreløpig imot forespørsler for datoer til og med ${formatDateNo(LAST_BOOKABLE_DATE)}.`;
+}
+
 export type ValidationResult = { ok: true } | { ok: false; field: keyof RentalRequestInput | 'form'; message: string };
 
 export function validateRentalRequest(input: RentalRequestInput, today: string): ValidationResult {
@@ -114,6 +123,7 @@ export function validateRentalRequest(input: RentalRequestInput, today: string):
   const weekday = weekdayOf(input.startDate);
   if (weekday === null) return { ok: false, field: 'startDate', message: 'Velg en gyldig dato.' };
   if (input.startDate <= today) return { ok: false, field: 'startDate', message: 'Datoen må være fram i tid.' };
+  if (endDateFor(type, input.startDate) > LAST_BOOKABLE_DATE) return { ok: false, field: 'startDate', message: lastBookableText() };
   if (!type.validStartDays.includes(weekday)) {
     return {
       ok: false,

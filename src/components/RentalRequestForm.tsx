@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import AvailabilityCalendar from '@/components/AvailabilityCalendar';
 import {
+  LAST_BOOKABLE_DATE,
   MEMBER_DISCOUNT_NOK,
   bookedConflictMessage,
   endDateFor,
@@ -174,6 +175,7 @@ export default function RentalRequestForm({ contactEmail }: Props) {
           type="date"
           className={inputClass}
           min={todayLocal()}
+          max={LAST_BOOKABLE_DATE}
           value={form.startDate}
           onChange={(e) => set('startDate', e.target.value)}
         />

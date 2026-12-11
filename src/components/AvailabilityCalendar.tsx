@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { addDays, isDateBooked, weekdayOf, type BookedRange, type RentalTypeInfo } from '@/lib/rental';
+import { LAST_BOOKABLE_DATE, addDays, endDateFor, isDateBooked, weekdayOf, type BookedRange, type RentalTypeInfo } from '@/lib/rental';
 
 // Månedskalender for utleieskjemaet. Viser opptatte datoer (fra /api/ledighet) og
 // lar kunden velge en ledig startdato ved å klikke. Datoene håndteres som "YYYY-MM-DD".
@@ -16,12 +16,13 @@ type Props = {
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 const WEEKDAYS = ['Ma', 'Ti', 'On', 'To', 'Fr', 'Lø', 'Sø'];
-const MAX_MONTHS_AHEAD = 18;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function AvailabilityCalendar({ booked, today, type, selectedStart, selectedEnd, onSelect }: Props) {
   const [todayYear, todayMonth] = today.split('-').map(Number);
+  const [lastYear, lastMonth] = LAST_BOOKABLE_DATE.split('-').map(Number);
+  const maxOffset = Math.max(0, (lastYear - todayYear) * 12 + (lastMonth - todayMonth)); // Ikke bla forbi siste bookbare måned
   const [offset, setOffset] = useState(0); // Antall måneder fram fra inneværende måned
 
   const monthIndex = todayMonth - 1 + offset;
@@ -51,7 +52,7 @@ export default function AvailabilityCalendar({ booked, today, type, selectedStar
         <button
           type="button"
           onClick={() => setOffset((o) => o + 1)}
-          disabled={offset >= MAX_MONTHS_AHEAD}
+          disabled={offset >= maxOffset}
           className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
           aria-label="Neste måned"
         >
@@ -74,7 +75,8 @@ export default function AvailabilityCalendar({ booked, today, type, selectedStar
           const isBooked = !past && isDateBooked(date, booked);
           const inSelection = Boolean(selectedStart) && date >= selectedStart && date <= (selectedEnd || selectedStart);
           const weekday = weekdayOf(date) ?? 0;
-          const canStart = !past && !isBooked && (!type || type.validStartDays.includes(weekday));
+          const tooLate = (type ? endDateFor(type, date) : date) > LAST_BOOKABLE_DATE;
+          const canStart = !past && !isBooked && !tooLate && (!type || type.validStartDays.includes(weekday));
 
           let cls = 'text-slate-300';
           if (inSelection && isBooked) cls = 'bg-red-200 text-red-800 font-600 line-through';
