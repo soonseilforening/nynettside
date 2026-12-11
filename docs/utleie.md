@@ -68,7 +68,7 @@ Skjemaet tar bare imot forespørsler der hele leieperioden er til og med `LAST_B
 
 Foreningens egne arrangementer for året etter settes opp i desember og legges **rett inn i arket** (se «Foreningsarrangement»). De påvirkes ikke av grensen, og de vises som opptatt i skjemaet når grensen flyttes.
 
-**Hvert år, når neste års booking åpnes:** endre `LAST_BOOKABLE_DATE` til 31.12. året etter, og publiser.
+**Hvert år, når neste års booking åpnes:** endre `LAST_BOOKABLE_DATE` i `src/lib/rental.ts` til 31.12. året etter, og oppdater teksten `bookingWindow` i `src/siteConfig.ts` (den vises øverst på utleiesiden). Publiser så.
 
 ## Avbestilling
 Reglene står på utleiesiden (`venueInfo.cancellation` i `src/siteConfig.ts`) og i skriptet (`AVBESTILLING_FRIST_DAGER` og `REDUSERT_REFUSJON`). Endres reglene, må begge stedene oppdateres.

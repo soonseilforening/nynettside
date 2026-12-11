@@ -37,7 +37,7 @@ export default function RentalPage() {
           {/* 2027 reservation notice */}
           <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-[#0C1C8C]/5 border border-[#0C1C8C]/15 px-4 py-3">
             <Calendar className="h-5 w-5 text-[#0C1C8C] shrink-0 mt-0.5" />
-            <p className="text-sm text-slate-700">{venueInfo.reservation2027}</p>
+            <p className="text-sm text-slate-700">{venueInfo.bookingWindow}</p>
           </div>
         </div>
       </section>
