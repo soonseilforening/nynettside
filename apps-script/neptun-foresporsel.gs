@@ -398,6 +398,7 @@ function synkroniserKalender() {
 
 // Selve synkroniseringen. Kalles bare når låsen allerede er tatt (synkroniserKalender, godtaKontrakt).
 function synkroniserKalenderUtenLaas() {
+  var feilRader = [];
   var kalenderId = PropertiesService.getScriptProperties().getProperty('UTLEIEKALENDER_ID');
   if (!kalenderId) {
     Logger.log('UTLEIEKALENDER_ID mangler i skriptegenskapene. Kalenderen oppdateres ikke.');
@@ -412,40 +413,55 @@ function synkroniserKalenderUtenLaas() {
   var tz = spreadsheet.getSpreadsheetTimeZone();
 
   for (var i = 1; i < data.length; i++) {
-    var rad = data[i];
-    var status = String(rad[KOL_STATUS - 1] || '').trim();
-    var sperrer = SPERRENDE_STATUSER.indexOf(status.toLowerCase()) !== -1;
-    var hendelseId = String(rad[KOL_KALENDER_ID - 1] || '').trim();
-    var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
-    var p = periode(rad, tz);
-    var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
+    try {
+      var rad = data[i];
+      var status = String(rad[KOL_STATUS - 1] || '').trim();
+      var sperrer = SPERRENDE_STATUSER.indexOf(status.toLowerCase()) !== -1;
+      var hendelseId = String(rad[KOL_KALENDER_ID - 1] || '').trim();
+      var hendelse = hendelseId ? hentHendelse(kalender, hendelseId) : null;
+      var p = periode(rad, tz);
+      var gyldigPeriode = /^\d{4}-\d{2}-\d{2}$/.test(p.fra) && /^\d{4}-\d{2}-\d{2}$/.test(p.til);
 
-    // Gamle perioder (sluttet før i dag) får ingen ny hendelse. Eksisterende hendelser beholdes som de er.
-    if (sperrer && gyldigPeriode && !hendelse && p.til < Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) continue;
+      // Gamle perioder (sluttet før i dag) får ingen ny hendelse. Eksisterende hendelser beholdes som de er.
+      if (sperrer && gyldigPeriode && !hendelse && p.til < Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) continue;
 
-    if (!sperrer || !gyldigPeriode) {
-      if (hendelse) hendelse.deleteEvent();
-      if (hendelseId) sheet.getRange(i + 1, KOL_KALENDER_ID).setValue('');
-      continue;
+      if (!sperrer || !gyldigPeriode) {
+        if (hendelse) hendelse.deleteEvent();
+        if (hendelseId) sheet.getRange(i + 1, KOL_KALENDER_ID).setValue('');
+        continue;
+      }
+
+      var start = tilDato(p.fra);
+      var sluttEksklusiv = tilDato(p.til);
+      sluttEksklusiv.setDate(sluttEksklusiv.getDate() + 1); // Heldagshendelser slutter dagen etter
+      var tittel = kalenderTittel(rad, status);
+      var beskrivelse = kalenderBeskrivelse(rad);
+
+      if (!hendelse) {
+        hendelse = kalender.createAllDayEvent(tittel, start, sluttEksklusiv, { description: beskrivelse });
+        sheet.getRange(i + 1, KOL_KALENDER_ID).setValue(hendelse.getId());
+        continue;
+      }
+      if (hendelse.getTitle() !== tittel) hendelse.setTitle(tittel);
+      if (hendelse.getDescription() !== beskrivelse) hendelse.setDescription(beskrivelse);
+      var gammelStart = Utilities.formatDate(hendelse.getAllDayStartDate(), tz, 'yyyy-MM-dd');
+      var gammelSlutt = Utilities.formatDate(hendelse.getAllDayEndDate(), tz, 'yyyy-MM-dd');
+      var nySlutt = Utilities.formatDate(sluttEksklusiv, tz, 'yyyy-MM-dd');
+      if (gammelStart !== p.fra || gammelSlutt !== nySlutt) hendelse.setAllDayDates(start, sluttEksklusiv);
+    } catch (feil) {
+      // En rad med feil (f.eks. ugyldig dato) skal ikke stoppe de andre radene
+      Logger.log('Kalender: rad ' + (i + 1) + ' ble hoppet over: ' + feil.message);
+      feilRader.push(i + 1);
     }
-
-    var start = tilDato(p.fra);
-    var sluttEksklusiv = tilDato(p.til);
-    sluttEksklusiv.setDate(sluttEksklusiv.getDate() + 1); // Heldagshendelser slutter dagen etter
-    var tittel = kalenderTittel(rad, status);
-    var beskrivelse = kalenderBeskrivelse(rad);
-
-    if (!hendelse) {
-      hendelse = kalender.createAllDayEvent(tittel, start, sluttEksklusiv, { description: beskrivelse });
-      sheet.getRange(i + 1, KOL_KALENDER_ID).setValue(hendelse.getId());
-      continue;
-    }
-    if (hendelse.getTitle() !== tittel) hendelse.setTitle(tittel);
-    if (hendelse.getDescription() !== beskrivelse) hendelse.setDescription(beskrivelse);
-    var gammelStart = Utilities.formatDate(hendelse.getAllDayStartDate(), tz, 'yyyy-MM-dd');
-    var gammelSlutt = Utilities.formatDate(hendelse.getAllDayEndDate(), tz, 'yyyy-MM-dd');
-    var nySlutt = Utilities.formatDate(sluttEksklusiv, tz, 'yyyy-MM-dd');
-    if (gammelStart !== p.fra || gammelSlutt !== nySlutt) hendelse.setAllDayDates(start, sluttEksklusiv);
+  }
+  // Varsle admin bare når listen over rader med feil endrer seg (ikke hver time)
+  var props = PropertiesService.getScriptProperties();
+  var forrige = props.getProperty('KALENDER_FEIL') || '';
+  var naa = feilRader.join(',');
+  if (naa !== forrige) props.setProperty('KALENDER_FEIL', naa);
+  if (feilRader.length && naa !== forrige) {
+    sendTilAdmin('Utleiekalender: rader med feil', 'Disse radene i «Neptun forespørsel» kom ikke i kalenderen fordi noe er galt med datoene: ' +
+      feilRader.join(', ') + '. Sjekk Ønsket dato (B) og Til dato (M). Detaljer står i Apps Script → Kjøringer.');
   }
 }
 
@@ -689,6 +705,8 @@ function dagerMellom(a, b) {
 function periode(rad, tz) {
   var fra = formaterDatoSikkert(rad[1], tz);
   var til = formaterDatoSikkert(rad[12], tz) || fra;
+  // Til dato før fra dato (skrivefeil): bruk fra dato, så en feil i én rad ikke stopper resten
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fra) && /^\d{4}-\d{2}-\d{2}$/.test(til) && til < fra) til = fra;
   return { fra: fra, til: til };
 }
 
