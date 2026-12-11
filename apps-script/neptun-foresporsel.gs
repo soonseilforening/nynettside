@@ -13,6 +13,7 @@
  *    faktura eller e-post til leietaker. Har ingenting med medlemsrabatt å gjøre.
  *  T Kontrakt sendt  U Godtatt   V Kontrakt-nøkkel (ikke rør)   W Kontrakt (lenke til PDF)
  *  X Fakturagrunnlag laget        Y Fakturagrunnlag (lenke til PDF)
+ *  Z Avvisning sendt (fylles ut av skriptet når status Avvist har gitt e-post til kunden)
  *
  * Kontrakt: admin velger raden og Neptun → Send kontrakt (valgt rad). Kunden godtar via lenken i e-posten,
  * og status blir Signert. Se «Kontrakt» nederst i skriptet og docs/utleie.md.
@@ -20,6 +21,7 @@
  * Status: Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert. «Ledig» brukes av admin ved behov.
  * Reservert, Godkjent og Signert sperrer datoene: de vises som opptatt på nettsiden og legges i utleiekalenderen.
  * Avbestilt (kunden avbestiller) og Avlyst (foreningen avlyser) frigjør datoen og sender e-post til kunden.
+ * Avvist (forespørselen kan ikke innfris, f.eks. fordi datoen brukes av foreningen) gir en høflig e-post til kunden.
  *
  * Skriptegenskaper (Prosjektinnstillinger → Skriptegenskaper), aldri i koden:
  *  NETTSIDE_SECRET     Samme verdi som APPS_SCRIPT_SECRET i Netlify.
@@ -68,6 +70,7 @@ var KOL_KONTRAKT_NOKKEL = 22;
 var KOL_KONTRAKT_LENKE = 23;
 var KOL_FAKTURA_LAGET = 24;
 var KOL_FAKTURA_LENKE = 25;
+var KOL_AVVIST_SENDT = 26;
 
 // Fakturagrunnlag lages automatisk når kontrakten er signert og det er så mange dager eller færre
 // til første leiedag (kontrakten sier at faktura sendes ca. tre uker før leiedato).
@@ -139,7 +142,7 @@ function sendTilAdmin(tittel, tekst) {
 /**
  * Kjøres automatisk første gang automatikken slås på (installerTriggere), og aldri igjen.
  * Rader som allerede har status Avbestilt eller Avlyst fra før, merkes som behandlet i kolonne O,
- * så de ikke får e-post om avbestilling når det nye systemet tas i bruk.
+ * og rader med Avvist merkes i kolonne Z, så de ikke får e-post når det nye systemet tas i bruk.
  */
 function klargjorEksisterendeRader() {
   var props = PropertiesService.getScriptProperties();
@@ -151,6 +154,11 @@ function klargjorEksisterendeRader() {
     var status = String(data[i][KOL_STATUS - 1] || '').trim().toLowerCase();
     if ((status === 'avbestilt' || status === 'avlyst') && !data[i][KOL_AVBESTILT_DATO - 1]) {
       sheet.getRange(i + 1, KOL_AVBESTILT_DATO).setValue('Før nytt system');
+      antall++;
+    }
+    // Avvist før det nye skriptet: ingen automatisk e-post. Tøm Z senere for å sende avvisningen likevel.
+    if (status === 'avvist' && !data[i][KOL_AVVIST_SENDT - 1]) {
+      sheet.getRange(i + 1, KOL_AVVIST_SENDT).setValue('Før nytt system');
       antall++;
     }
   }
@@ -299,7 +307,7 @@ function onOpen() {
     .createMenu(iTestmodus() ? 'Neptun (TESTMODUS)' : 'Neptun')
     .addItem('Sjekk og oppdater status', 'behandleNyeForesporsler')
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
-    .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
+    .addItem('Behandle avbestillinger og avvisninger', 'behandleAvbestillingerOgAvvisninger')
     .addItem('Send kontrakt (valgt rad)', 'sendKontraktValgtRad')
     .addItem('Kontrakt uten lenke, svar på e-post (valgt rad)', 'kontraktUtenLenkeValgtRad')
     .addItem('Lag fakturagrunnlag (valgt rad)', 'lagFakturagrunnlagValgtRad')
@@ -496,7 +504,7 @@ function installerTriggere() {
   synkroniserKalender();
   SpreadsheetApp.getUi().alert(
     'Automatisk oppdatering av utleiekalender og avbestillinger er slått på.' + timeligFeil +
-      (merket ? '\n\n' + merket + ' gamle avbestillinger er merket som behandlet og får ingen e-post.' : '') +
+      (merket ? '\n\n' + merket + ' gamle avbestillinger/avvisninger er merket som behandlet og får ingen e-post.' : '') +
       (iTestmodus() ? '\n\nTESTMODUS er på: all e-post går bare til TEST_EPOST.' : '')
   );
 }
@@ -512,6 +520,7 @@ function vedRedigering(e) {
   });
   if (berort) {
     behandleAvbestillinger();
+    behandleAvvisninger();
     fyllInnPriser();
     synkroniserKalender();
   }
@@ -522,6 +531,7 @@ function vedRedigering(e) {
  */
 function timeligOppdatering() {
   behandleAvbestillinger();
+  behandleAvvisninger();
   fyllInnPriser();
   lagForfalteFakturagrunnlag();
   synkroniserKalender();
@@ -567,6 +577,53 @@ function behandleAvbestillinger() {
       varsleOmVenteliste(data, i, p, tz);
       // Er fakturagrunnlaget allerede laget, må økonomi vite det (kreditnota / tilbakebetaling)
       if (rad[KOL_FAKTURA_LAGET - 1]) varsleOkonomiOmAvbestilling(rad, p, status, refusjon);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function behandleAvbestillingerOgAvvisninger() {
+  behandleAvbestillinger();
+  behandleAvvisninger();
+  synkroniserKalender();
+}
+
+/**
+ * Rader med status «Avvist» der kolonne Z er tom: kunden får en høflig e-post om at datoen ikke er ledig,
+ * og Z fylles ut med dagens dato. Foreningsarrangementer og rader uten e-post får ingen e-post.
+ * Vil du sende avvisningen på nytt (eller til en rad merket «Før nytt system»): tøm Z.
+ */
+function behandleAvvisninger() {
+  if (!PropertiesService.getScriptProperties().getProperty('KLARGJORT')) klargjorEksisterendeRader();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+    var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+    var data = sheet.getDataRange().getValues();
+    var tz = spreadsheet.getSpreadsheetTimeZone();
+    var idag = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    for (var i = 1; i < data.length; i++) {
+      var rad = data[i];
+      if (String(rad[KOL_STATUS - 1] || '').trim().toLowerCase() !== 'avvist') continue;
+      if (rad[KOL_AVVIST_SENDT - 1]) continue;
+      var epost = String(rad[4] || '').trim();
+      if (erForeningsarrangement(rad) || !epost) {
+        sheet.getRange(i + 1, KOL_AVVIST_SENDT).setValue('Ingen e-post');
+        continue;
+      }
+      var p = periode(rad, tz);
+      var navn = String(rad[2] || '').trim() || 'deg';
+      var referanse = String(rad[10] || '').trim();
+      var tekst = 'Hei ' + navn + ',\n\n' +
+        'Takk for at du ønsker å leie Neptun ' + visPeriode(p) + '.\n\n' +
+        'Vi må dessverre gi beskjed om at lokalet ikke er ledig denne datoen. ' +
+        'Foreningens egne arrangementer for året blir satt opp før utleie, og datoen du ønsket, er nå tatt i bruk.\n\n' +
+        'Vi beklager, og hjelper deg gjerne med å finne en annen dato. Ledige datoer ser du på ' + nettsideUrl() + '/utleielokale, ' +
+        'eller du kan svare på denne e-posten.' + SIGNATUR;
+      sendTilKunde(epost, 'Forespørsel om leie av Neptun' + (referanse ? '. REF: ' + referanse : ''), tekst);
+      sheet.getRange(i + 1, KOL_AVVIST_SENDT).setValue(idag);
     }
   } finally {
     lock.releaseLock();

@@ -45,13 +45,13 @@ Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
 |---|---|---|---|---|---|---|---|---|
 | Referanse | Leietype | Til dato | Kalender-ID | Avbestilt dato | Refusjon | Pris | Spesiell avtale | Foreningsarrangement |
 
-| T | U | V | W | X | Y |
-|---|---|---|---|---|---|
-| Kontrakt sendt | Godtatt | Kontrakt-nøkkel | Kontrakt (lenke) | Fakturagrunnlag laget | Fakturagrunnlag (lenke) |
+| T | U | V | W | X | Y | Z |
+|---|---|---|---|---|---|---|
+| Kontrakt sendt | Godtatt | Kontrakt-nøkkel | Kontrakt (lenke) | Fakturagrunnlag laget | Fakturagrunnlag (lenke) | Avvisning sendt |
 
-Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement». T–Y fylles ut av skriptet, se «Kontrakt» og «Fakturagrunnlag». V skal ikke endres for hånd, ellers virker ikke kundens lenke.
+Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement». T–Z fylles ut av skriptet, se «Kontrakt», «Fakturagrunnlag» og «Avvisning». V skal ikke endres for hånd, ellers virker ikke kundens lenke.
 
-Status: **Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent*, *Signert* og *Fakturert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. *Fakturert* setter admin når fakturaen er sendt fra Unimicro. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under.
+Status: **Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent*, *Signert* og *Fakturert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. *Fakturert* setter admin når fakturaen er sendt fra Unimicro. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under. **Avvist** brukes når en forespørsel ikke kan innfris, se «Avvisning».
 
 Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
 
@@ -139,6 +139,14 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 3. Skriptegenskaper: `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN` (navnet som står som utleier) og `NETTSIDE_URL`. Fram til lansering er `NETTSIDE_URL` = `https://soonseilforening.netlify.app`, og i testkopien er den adressen til forhåndsvisningen. Etter lansering: `https://soonseilforening.no`.
 4. Skriv overskriftene `Kontrakt sendt`, `Godtatt`, `Kontrakt-nøkkel` og `Kontrakt (lenke)` i T1–W1.
 5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
+
+## Avvisning
+Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen. E-posten nevner at foreningens arrangementer for året er satt opp, og viser til ledige datoer på utleiesiden. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
+
+- Teksten står i `behandleAvvisninger` i skriptet og kan endres der.
+- Rader uten e-postadresse og foreningsarrangementer får ingen e-post. Z blir «Ingen e-post».
+- Vil du sende avvisningen på nytt, tømmer du Z.
+- Rader som hadde status Avvist **før** det nye skriptet ble tatt i bruk, merkes «Før nytt system» i Z og får ingen e-post. Skal de ha brev, tømmer du Z etter at testmodus er slått av (se sjekklisten).
 
 ## Fakturagrunnlag
 Foreningen har ingen integrasjon mot Unimicro. En integrasjon koster penger og må godkjennes først. Inntil videre lager skriptet et fakturagrunnlag som PDF i mappen **«Faktura Neptun»** i Google Disk, og økonomiansvarlig lager fakturaen i Unimicro for hånd.
@@ -237,7 +245,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 1. Åpne Apps Script i det ekte arket → *Implementer* → *Administrer implementeringer*. Noter hvilken nettapp som er aktiv. **Ikke slett den.** Wix og Netlify bruker URL-en dens.
 2. Behandle alle rader med status *Ny* med det gamle skriptet først. Det nye skriptet starter i testmodus, og «Sjekk og oppdater status» ville da satt dem til Reservert uten at kunden får svar.
 3. Flytt eventuelle rader som ligger langt nede i arket, opp rett under de andre.
-4. Skriv overskriftene i N1–Y1 (se tabellen øverst). Legg avkrysningsbokser bare i S, fra S2 og nedover.
+4. Skriv overskriftene i N1–Z1 (se tabellen øverst). Legg avkrysningsbokser bare i S, fra S2 og nedover.
 
 **Skriptegenskaper i det ekte arket.** `NETTSIDE_SECRET` finnes fra før og skal ikke endres. Legg til:
 - `TEST_EPOST`: din egen adresse. Testmodus er på helt til punkt 11.
@@ -257,6 +265,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 9. Send en forespørsel fra Wix-skjemaet med «TEST» i navnet. Den skal komme rett under de andre radene, og du skal få e-post merket «[TEST …]».
 10. Sjekk at kalenderen har hendelser for kommende reservasjoner og at prisene er fylt inn i Q.
 11. Sett skriptegenskapen `TESTMODUS` = `av`. Send en ny test fra Wix. Nå skal kontoret få e-posten. Slett testradene.
+12. Har du satt rader til **Avvist** før byttet, og de skal ha avvisningsbrev: tøm kolonne Z på de radene og velg **Neptun → Behandle avbestillinger og avvisninger**.
 
 **Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
 

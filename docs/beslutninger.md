@@ -4,6 +4,7 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-11 | Ny status Avvist gir en høflig e-post til kunden (kolonne Z viser når den er sendt) | Forespørsler som kolliderer med foreningens egne arrangementer, må få beskjed |
 | 2026-12-11 | Skjemaet tar bare imot forespørsler til og med 31.12.2027 (`LAST_BOOKABLE_DATE`). Foreningens egne arrangementer for 2028 legges rett inn i arket | Foreningens arrangementer for neste år fastsettes i desember, før utleie åpnes |
 | 2026-12-11 | Kontrakt kan også godtas ved svar «Ja» på e-post. Punkt 11 i malen er gjort til en variabel som tilpasses hvordan kontrakten godtas | Godkjenningslenken virker ikke før nettsiden er åpen for alle, og noen kunder for 2027 har allerede fått kontrakt i gammelt format |
 | 2026-12-10 | Ingen integrasjon mot Unimicro foreløpig. Skriptet lager fakturagrunnlag (PDF) i mappen «Faktura Neptun» i Google Disk, og fakturaen lages for hånd i Unimicro | En integrasjon har en kostnad som må godkjennes først. Fakturagrunnlaget gjør den manuelle jobben enkel så lenge |
