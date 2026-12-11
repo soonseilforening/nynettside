@@ -3,7 +3,7 @@
 Sist oppdatert: 10.12.2026
 
 ## Kort fortalt
-Kunden ser hvilke datoer som er opptatt i en kalender i skjemaet på `/utleielokale`, og kan bare sende forespørsel på ledige datoer. Forespørselen lagres i Supabase og havner som en ny rad i regnearket **«Neptun forespørsel»** med status *Ny*. Admin får e-post og behandler forespørselen i regnearket som før, med menyen **Neptun → Sjekk og oppdater status**.
+Kunden ser hvilke datoer som er opptatt i en kalender i skjemaet på `/utleielokale`, og kan bare sende forespørsel på ledige datoer. Forespørselen lagres i Supabase og havner som en ny rad i regnearket **«Neptun forespørsel»** med status *Ny*. Admin får e-post og behandler forespørselen i regnearket som før, med menyen **Neptun → Sjekk og oppdater status**. Nye forespørsler behandles i den rekkefølgen de kom inn (kolonne A), så den som spurte først, får plassen, uansett hvor raden står i arket.
 
 **Regnearket er fasit.** Rader med status *Reservert* eller *Godkjent* sperrer datoene. De vises som opptatt på nettsiden og legges automatisk i utleiekalenderen i Google Kalender. Settes status til noe annet (f.eks. *Ledig* eller *Avbestilt*), blir datoen ledig og hendelsen fjernes fra kalenderen.
 
@@ -141,7 +141,7 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Avvisning
-Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen. E-posten nevner at foreningens arrangementer for året er satt opp, og viser til ledige datoer på utleiesiden. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
+Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, med lenke til ledige datoer på utleiesiden. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
 
 - Teksten står i `behandleAvvisninger` i skriptet og kan endres der.
 - Rader uten e-postadresse og foreningsarrangementer får ingen e-post. Z blir «Ingen e-post».

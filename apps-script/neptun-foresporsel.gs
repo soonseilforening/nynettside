@@ -323,15 +323,34 @@ function onOpen() {
  * Foreningsarrangementer får ingen e-post.
  * Lager referanse og sender e-post til kunden.
  */
+// Tidspunkt fra kolonne A (Date, «dd.MM.yyyy kl. HH.mm.ss» eller ISO) som millisekunder. Ukjent = sist.
+function mottattTid(verdi) {
+  if (verdi instanceof Date) return verdi.getTime();
+  var s = String(verdi || '').trim();
+  var m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s*kl\.?\s*(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?)?/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+  var t = Date.parse(s);
+  return isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
+}
+
 function behandleNyeForesporsler() {
   var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
   var sheet = spreadsheet.getSheetByName(SHEET_NAME);
   var data = sheet.getDataRange().getValues();
   var tz = spreadsheet.getSpreadsheetTimeZone();
 
-  for (var i = 1; i < data.length; i++) {
-    var status = String(data[i][9] || '').trim().toLowerCase();
-    if (status !== 'ny') continue;
+  // Behandle i den rekkefølgen forespørslene kom inn (kolonne A), ikke i rekkefølgen i arket.
+  // Da får den som spurte først plassen, også når eldre forespørsler er lagt inn nederst (f.eks. ved import).
+  var rekkefolge = [];
+  for (var r = 1; r < data.length; r++) {
+    if (String(data[r][9] || '').trim().toLowerCase() === 'ny') rekkefolge.push(r);
+  }
+  rekkefolge.sort(function (a, b) {
+    return mottattTid(data[a][0]) - mottattTid(data[b][0]) || a - b;
+  });
+
+  for (var n = 0; n < rekkefolge.length; n++) {
+    var i = rekkefolge[n];
 
     var periodeI = periode(data[i], tz);
     if (!periodeI.fra) continue; // Rader uten dato (f.eks. feilrader) hoppes over
@@ -635,7 +654,9 @@ function behandleAvvisninger() {
       var tekst = 'Hei ' + navn + ',\n\n' +
         'Takk for at du ønsker å leie Neptun ' + visPeriode(p) + '.\n\n' +
         'Vi må dessverre gi beskjed om at lokalet ikke er ledig denne datoen. ' +
-        'Foreningens egne arrangementer for året blir satt opp før utleie, og datoen du ønsket, er nå tatt i bruk.\n\n' +
+        (kollidererMedForeningen(data, i, p, tz)
+          ? 'Foreningens egne arrangementer for året blir satt opp før utleie, og datoen du ønsket, er tatt i bruk av foreningen.\n\n'
+          : 'Datoen er allerede reservert.\n\n') +
         'Vi beklager, og hjelper deg gjerne med å finne en annen dato. Ledige datoer ser du på ' + nettsideUrl() + '/utleielokale, ' +
         'eller du kan svare på denne e-posten.' + SIGNATUR;
       sendTilKunde(epost, 'Forespørsel om leie av Neptun' + (referanse ? '. REF: ' + referanse : ''), tekst);
@@ -644,6 +665,17 @@ function behandleAvvisninger() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Overlapper perioden med et foreningsarrangement som sperrer datoen?
+function kollidererMedForeningen(data, radIndeks, p, tz) {
+  for (var j = 1; j < data.length; j++) {
+    if (j === radIndeks || !erForeningsarrangement(data[j])) continue;
+    if (SPERRENDE_STATUSER.indexOf(String(data[j][KOL_STATUS - 1] || '').trim().toLowerCase()) === -1) continue;
+    var pj = periode(data[j], tz);
+    if (pj.fra && p.fra <= pj.til && pj.fra <= p.til) return true;
+  }
+  return false;
 }
 
 function sendAvbestillingsEpost(rad, p, status, refusjon) {
