@@ -79,6 +79,11 @@ var FAKTURA_DAGER_FOR = 21;
 var FORFALL_DAGER = 14;
 var FAKTURA_MAPPE_NAVN = 'Faktura Neptun';
 
+// Forespørsler for perioder som slutter etter denne datoen, settes automatisk på venteliste av
+// «Sjekk og oppdater status». Neste års booking åpner i desember, når foreningens arrangementer er satt opp.
+// Samme dato som OPEN_BOOKING_UNTIL i src/lib/rental.ts. Endres hvert år (se docs/utleie.md).
+var VENTELISTE_ETTER = '2027-12-31';
+
 // Standardpriser per leietype. Samme priser som src/lib/rental.ts. Endres prisene, må begge oppdateres.
 // Medlemsrabatt (privat arrangement) trekkes fra for hånd i kolonne Q.
 var PRISER = {
@@ -368,6 +373,10 @@ function behandleNyeForesporsler() {
       }
     }
 
+    // Neste års forespørsler venter til bookingen for det året åpner (gjelder ikke foreningsarrangementer)
+    var nesteAar = !erForeningsarrangement(data[i]) && periodeI.til > VENTELISTE_ETTER;
+    if (nesteAar) opptatt = true;
+
     var referanse = genererRandomStreng(8);
     // Foreningsarrangement (kolonne S krysset av før kjøringen): godkjennes direkte, og ingen e-post sendes.
     var forening = erForeningsarrangement(data[i]);
@@ -380,7 +389,12 @@ function behandleNyeForesporsler() {
       : formaterVisning(periodeI.fra) + '–' + formaterVisning(periodeI.til);
     var hva = leietype ? leietype.toLowerCase() + ', ' + visning : visning;
 
-    var tekst = opptatt
+    var aar = Number(VENTELISTE_ETTER.slice(0, 4)) + 1;
+    var tekst = nesteAar
+      ? 'Hei ' + navn + ',\n\nTakk for forespørselen om leie av Neptun (' + hva + ').\n\n' +
+        'Booking for ' + aar + ' åpner i desember ' + (aar - 1) + ', etter at foreningens egne arrangementer for ' + aar + ' er satt opp. ' +
+        'Fram til da står du på venteliste, og vi gir deg beskjed i desember ' + (aar - 1) + ' om lokalet er ledig på ønsket dato.' + SIGNATUR
+      : opptatt
       ? 'Hei ' + navn + ',\n\nPerioden du forespør (' + hva + ') er dessverre opptatt, men du er foreløpig satt opp på en venteliste. ' +
         'Hvis du fortsatt ønsker å stå på ventelisten, svar JA på denne e-posten.' + SIGNATUR
       : 'Hei ' + navn + ',\n\nPerioden du forespør (' + hva + ') er ledig. ' +

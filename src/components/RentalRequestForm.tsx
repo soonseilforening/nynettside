@@ -3,6 +3,8 @@ import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import AvailabilityCalendar from '@/components/AvailabilityCalendar';
 import {
   LAST_BOOKABLE_DATE,
+  OPEN_BOOKING_UNTIL,
+  waitlistYearText,
   MEMBER_DISCOUNT_NOK,
   bookedConflictMessage,
   endDateFor,
@@ -82,7 +84,7 @@ export default function RentalRequestForm({ contactEmail }: Props) {
     const conflict = booked ? findConflict(form.startDate, end, booked) : undefined;
     if (conflict) return { error: bookedConflictMessage(conflict) };
     const period = end === form.startDate ? formatDateNo(form.startDate) : `${formatDateNo(form.startDate)} – ${formatDateNo(end)}`;
-    return { period, price: formatPriceNok(type.priceNok) };
+    return { period, end, price: formatPriceNok(type.priceNok) };
   }, [type, form, booked]);
 
   const selectedEnd = type && form.startDate ? endDateFor(type, form.startDate) : form.startDate;
@@ -206,9 +208,11 @@ export default function RentalRequestForm({ contactEmail }: Props) {
               </p>
             )}
             <p className="mt-1 text-xs text-slate-500">
-              {booked
-                ? 'Datoen ser ledig ut. Vi bekrefter når vi har behandlet forespørselen.'
-                : 'Vi bekrefter om datoen er ledig når vi har behandlet forespørselen.'}
+              {(summary.end ?? '') > OPEN_BOOKING_UNTIL
+                ? waitlistYearText()
+                : booked
+                  ? 'Datoen ser ledig ut. Vi bekrefter når vi har behandlet forespørselen.'
+                  : 'Vi bekrefter om datoen er ledig når vi har behandlet forespørselen.'}
             </p>
           </div>
         )}

@@ -4,6 +4,7 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-11 | Skjemaet tar imot forespørsler for 2028 også, men skriptet setter dem automatisk på venteliste med e-post om at booking for 2028 åpner i desember 2027 (`VENTELISTE_ETTER` / `OPEN_BOOKING_UNTIL`). Erstatter grensen ved 31.12.2027 i skjemaet | Kunder kan melde interesse tidlig, uten at datoer for neste år deles ut før foreningens arrangementer er satt opp |
 | 2026-12-11 | Ny status Avvist gir en høflig e-post til kunden (kolonne Z viser når den er sendt) | Forespørsler som kolliderer med foreningens egne arrangementer, må få beskjed |
 | 2026-12-11 | Skjemaet tar bare imot forespørsler til og med 31.12.2027 (`LAST_BOOKABLE_DATE`). Foreningens egne arrangementer for 2028 legges rett inn i arket | Foreningens arrangementer for neste år fastsettes i desember, før utleie åpnes |
 | 2026-12-11 | Kontrakt kan også godtas ved svar «Ja» på e-post. Punkt 11 i malen er gjort til en variabel som tilpasses hvordan kontrakten godtas | Godkjenningslenken virker ikke før nettsiden er åpen for alle, og noen kunder for 2027 har allerede fått kontrakt i gammelt format |

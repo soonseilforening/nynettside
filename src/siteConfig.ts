@@ -359,9 +359,9 @@ export const venueInfo: VenueInfo = {
     'Dersom foreningen må avlyse, betaler vi tilbake hele leiesummen.',
     'Avbestilling gjøres skriftlig på e-post til kontoret@soonsf.no. Oppgi referansen fra e-posten du har fått fra oss.',
   ],
-  // Oppdateres hvert år sammen med LAST_BOOKABLE_DATE i src/lib/rental.ts (se docs/utleie.md)
+  // Oppdateres hvert år sammen med LAST_BOOKABLE_DATE og OPEN_BOOKING_UNTIL i src/lib/rental.ts (se docs/utleie.md)
   bookingWindow:
-    'Vi tar imot forespørsler for datoer til og med 31. desember 2027. Booking for 2028 åpner i desember 2027, etter at foreningens egne arrangementer for 2028 er fastsatt.',
+    'Vi tar imot forespørsler for hele 2027. Du kan også sende forespørsel for 2028, men de settes på venteliste. Booking for 2028 åpner i desember 2027, etter at foreningens egne arrangementer for 2028 er fastsatt.',
   contactEmail: 'kontoret@soonsf.no',
   heroImage: '/bilder/utleielokale/utleielokale-neptun-04.jpg',
   galleryImages: [

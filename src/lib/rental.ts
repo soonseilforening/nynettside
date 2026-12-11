@@ -105,13 +105,20 @@ export type RentalRequestInput = {
   website?: string; // Honeypot: skal være tom. Fylles bare ut av spam-roboter.
 };
 
-// Siste dato det kan bookes for via skjemaet (hele leieperioden må være innenfor).
-// Foreningens egne arrangementer for året etter legges rett inn i regnearket og påvirkes ikke.
-// Endres hvert år når neste års booking åpnes (se docs/utleie.md).
-export const LAST_BOOKABLE_DATE = '2027-12-31';
+// Siste dato det kan sendes forespørsel for via skjemaet (hele leieperioden må være innenfor).
+export const LAST_BOOKABLE_DATE = '2028-12-31';
+// Forespørsler som slutter etter denne datoen, settes automatisk på venteliste i regnearket
+// (samme dato som VENTELISTE_ETTER i apps-script/neptun-foresporsel.gs). Neste års booking åpner i desember.
+// Begge endres hvert år (se docs/utleie.md).
+export const OPEN_BOOKING_UNTIL = '2027-12-31';
 
 export function lastBookableText(): string {
   return `Vi tar foreløpig imot forespørsler for datoer til og med ${formatDateNo(LAST_BOOKABLE_DATE)}.`;
+}
+
+export function waitlistYearText(): string {
+  const nextYear = Number(OPEN_BOOKING_UNTIL.slice(0, 4)) + 1;
+  return `Forespørsler for ${nextYear} settes på venteliste. Vi gir beskjed i desember ${nextYear - 1}, når foreningens egne arrangementer for ${nextYear} er satt opp.`;
 }
 
 export type ValidationResult = { ok: true } | { ok: false; field: keyof RentalRequestInput | 'form'; message: string };

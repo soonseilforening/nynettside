@@ -63,12 +63,25 @@ Menyen **Neptun** i regnearket:
 
 Kopi av skriptet: `apps-script/neptun-foresporsel.gs`. Endres skriptet i regnearket, skal kopien oppdateres.
 
-## Siste bookbare dato
-Skjemaet tar bare imot forespørsler der hele leieperioden er til og med `LAST_BOOKABLE_DATE` i `src/lib/rental.ts` (nå **31.12.2027**). Kalenderen i skjemaet viser ikke måneder etter den datoen, og serveren avviser senere datoer. En helg som starter 31.12.2027 og går inn i 2028, kan altså ikke bookes.
+## Bookingvindu: åpent år og neste år
+- **Åpent år (nå 2027):** forespørsler behandles som vanlig.
+- **Neste år (nå 2028):** skjemaet tar imot forespørsler, men «Sjekk og oppdater status» setter dem **automatisk på Venteliste**. Kunden får en e-post om at booking for 2028 åpner i desember 2027, når foreningens egne arrangementer er satt opp. Det gjelder alle forespørsler der leieperioden slutter etter 31.12.2027. En helg 31.12.2027–02.01.2028 havner altså også på venteliste.
+- **Etter neste år:** skjemaet tar ikke imot forespørsler. Kalenderen i skjemaet viser ikke senere måneder, og serveren avviser datoene.
 
-Foreningens egne arrangementer for året etter settes opp i desember og legges **rett inn i arket** (se «Foreningsarrangement»). De påvirkes ikke av grensen, og de vises som opptatt i skjemaet når grensen flyttes.
+| Hvor | Verdi nå | Betyr |
+|---|---|---|
+| `LAST_BOOKABLE_DATE` i `src/lib/rental.ts` | 2028-12-31 | Siste dato skjemaet godtar |
+| `OPEN_BOOKING_UNTIL` i `src/lib/rental.ts` | 2027-12-31 | Etter denne datoen viser skjemaet at forespørselen settes på venteliste |
+| `VENTELISTE_ETTER` i `apps-script/neptun-foresporsel.gs` | 2027-12-31 | Etter denne datoen setter skriptet automatisk Venteliste. Må være lik `OPEN_BOOKING_UNTIL` |
+| `bookingWindow` i `src/siteConfig.ts` | Tekst | Vises øverst på utleiesiden |
 
-**Hvert år, når neste års booking åpnes:** endre `LAST_BOOKABLE_DATE` i `src/lib/rental.ts` til 31.12. året etter, og oppdater teksten `bookingWindow` i `src/siteConfig.ts` (den vises øverst på utleiesiden). Publiser så.
+Foreningens egne arrangementer (kryss i S) påvirkes ikke. De kan legges inn rett i arket for alle år.
+
+**Hvert år i desember, når neste års booking åpner** (eksempel: desember 2027):
+1. Legg inn foreningens arrangementer for det nye året i arket.
+2. Endre `VENTELISTE_ETTER` i skriptet til 2028-12-31, lim inn skriptet og lag **Ny versjon**.
+3. Endre `OPEN_BOOKING_UNTIL` til 2028-12-31, `LAST_BOOKABLE_DATE` til 2029-12-31, og teksten `bookingWindow`. Publiser nettsiden.
+4. Gå gjennom ventelisten for det nye året i den rekkefølgen forespørslene kom inn (kolonne A). Sett **Ny** på dem som skal behandles, og kjør **Sjekk og oppdater status**. Kolliderer noen med foreningens arrangementer, settes de til **Avvist** først.
 
 ## Avbestilling
 Reglene står på utleiesiden (`venueInfo.cancellation` i `src/siteConfig.ts`) og i skriptet (`AVBESTILLING_FRIST_DAGER` og `REDUSERT_REFUSJON`). Endres reglene, må begge stedene oppdateres.
