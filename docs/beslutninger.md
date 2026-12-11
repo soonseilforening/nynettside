@@ -4,6 +4,7 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-11 | Kontrakt kan også godtas ved svar «Ja» på e-post. Punkt 11 i malen er gjort til en variabel som tilpasses hvordan kontrakten godtas | Godkjenningslenken virker ikke før nettsiden er åpen for alle, og noen kunder for 2027 har allerede fått kontrakt i gammelt format |
 | 2026-12-10 | Ingen integrasjon mot Unimicro foreløpig. Skriptet lager fakturagrunnlag (PDF) i mappen «Faktura Neptun» i Google Disk, og fakturaen lages for hånd i Unimicro | En integrasjon har en kostnad som må godkjennes først. Fakturagrunnlaget gjør den manuelle jobben enkel så lenge |
 | 2026-12-10 | Fakturagrunnlag lages automatisk 21 dager før leiedato når kontrakten er signert | Kontrakten sier at faktura sendes ca. tre uker før leiedato |
 | 2026-12-10 | Kunden godtar leiekontrakten med en lenke i e-posten. Godkjenningen regnes som signatur, og kontrakten har fått punkt 11 om dette | Enklest for kunden og admin, og ingen kostnad. Valgt av nettsideansvarlig |

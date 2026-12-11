@@ -301,6 +301,7 @@ function onOpen() {
     .addItem('Oppdater utleiekalender', 'synkroniserKalender')
     .addItem('Behandle avbestillinger', 'behandleAvbestillinger')
     .addItem('Send kontrakt (valgt rad)', 'sendKontraktValgtRad')
+    .addItem('Kontrakt uten lenke, svar på e-post (valgt rad)', 'kontraktUtenLenkeValgtRad')
     .addItem('Lag fakturagrunnlag (valgt rad)', 'lagFakturagrunnlagValgtRad')
     .addSeparator()
     .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
@@ -719,7 +720,7 @@ function sendKontraktValgtRad() {
   }
   var nokkel = String(rad[KOL_KONTRAKT_NOKKEL - 1] || '').trim() || genererRandomStreng(24);
 
-  var pdf = lagKontraktPdf(rad, p, tz);
+  var pdf = lagKontraktPdf(rad, p, tz, false);
   var lenke = nettsideUrl() + '/utleielokale/godta?ref=' + encodeURIComponent(referanse) + '&t=' + encodeURIComponent(nokkel);
   var navn = String(rad[2] || '').trim() || 'deg';
   var tekst = 'Hei ' + navn + ',\n\n' +
@@ -739,7 +740,23 @@ function sendKontraktValgtRad() {
 }
 
 // Lager kontrakten som PDF fra malen og lagrer den i KONTRAKT_MAPPE_ID. Returnerer PDF-filen.
-function lagKontraktPdf(rad, p, tz) {
+// Tekst i punkt 11 og under leietakers signatur. Elektronisk = godkjenning via lenke på nettsiden.
+// Manuell = kunden svarer på e-post (brukes før nettsiden er åpen for alle, og for kunder som har fått gammel kontrakt).
+var SIGNERING = {
+  elektronisk: {
+    lang: 'Kontrakten godtas elektronisk ved at leietaker åpner lenken i e-posten fra utleier og bekrefter at vilkårene godtas. ' +
+      'Godkjenning via lenken regnes som leietakers signatur. Tidspunktet for godkjenningen registreres hos utleier, og leietaker får en bekreftelse på e-post.',
+    kort: 'Godtas elektronisk via lenke, se punkt 11',
+  },
+  manuell: {
+    lang: 'Kontrakten godtas ved at leietaker svarer «Ja, jeg godtar kontrakten» på e-posten kontrakten ble sendt med, ' +
+      'eller signerer og returnerer kontrakten på e-post. Svaret regnes som leietakers signatur. Datoen for svaret registreres hos utleier.',
+    kort: 'Godtas ved svar på e-post, se punkt 11',
+  },
+};
+
+function lagKontraktPdf(rad, p, tz, manuell) {
+  var signering = manuell ? SIGNERING.manuell : SIGNERING.elektronisk;
   var props = PropertiesService.getScriptProperties();
   var mal = DriveApp.getFileById(props.getProperty('KONTRAKTSMAL_ID'));
   var mappeId = props.getProperty('KONTRAKT_MAPPE_ID');
@@ -756,6 +773,8 @@ function lagKontraktPdf(rad, p, tz) {
       PRIS: formaterKroner(rad[KOL_PRIS - 1]) + ' inkl. vask',
       SPESIELL_AVTALE: String(rad[KOL_SPESIELL_AVTALE - 1] || '').trim() || 'Ingen',
       UTLEIER_NAVN: props.getProperty('UTLEIER_NAVN') || 'Utleieansvarlig, Soon Seilforening',
+      SIGNERING: signering.lang,
+      SIGNERING_KORT: signering.kort,
     };
     var deler = [doc.getBody(), doc.getHeader(), doc.getFooter()];
     Object.keys(verdier).forEach(function (k) {
@@ -769,6 +788,70 @@ function lagKontraktPdf(rad, p, tz) {
     return mappe.createFile(kopi.getAs(MimeType.PDF).setName(navn + '.pdf'));
   } finally {
     kopi.setTrashed(true); // Bare PDF-en tas vare på
+  }
+}
+
+/**
+ * Kontrakt uten godkjenningslenke. Kunden godtar ved å svare «Ja» på e-posten (eller signere og returnere).
+ * Brukes fram til nettsiden er åpen for alle, og for kunder som allerede har fått kontrakt i gammelt format.
+ * Admin velger: lage PDF og sende e-post med en gang, eller bare lage PDF-en (for å sende selv).
+ * Når kunden har svart ja: skriv datoen i Godtatt (U) og sett status Signert. Da lages fakturagrunnlaget som vanlig.
+ */
+function kontraktUtenLenkeValgtRad() {
+  var ui = SpreadsheetApp.getUi();
+  var aktivt = SpreadsheetApp.getActiveSheet();
+  if (aktivt.getName() !== SHEET_NAME) return ui.alert('Gå til arket «' + SHEET_NAME + '» og velg raden først.');
+  var radnr = aktivt.getActiveRange().getRow();
+  if (radnr < 2) return ui.alert('Velg en rad med en forespørsel (klikk i raden).');
+
+  var spreadsheet = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  var tz = spreadsheet.getSpreadsheetTimeZone();
+  var rad = sheet.getRange(radnr, 1, 1, KOL_KONTRAKT_LENKE).getValues()[0];
+  var status = String(rad[KOL_STATUS - 1] || '').trim().toLowerCase();
+  var epost = String(rad[4] || '').trim();
+  var pris = rad[KOL_PRIS - 1];
+
+  if (erForeningsarrangement(rad)) return ui.alert('Dette er et foreningsarrangement. Det sendes ingen kontrakt.');
+  if (status !== 'godkjent') return ui.alert('Status må være Godkjent. Raden har status «' + rad[KOL_STATUS - 1] + '».');
+  if (pris === '' || pris === null || pris === false) return ui.alert('Fyll inn pris i kolonne Q først.');
+  if (!String(rad[11] || '').trim()) {
+    if (ui.alert('Leietype mangler', 'Kolonne L (Leietype) er tom, så kontrakten får «–» som leietype. Fortsette?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  }
+  if (!PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID')) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
+
+  var p = periode(rad, tz);
+  var valg = ui.alert('Kontrakt uten lenke',
+    String(rad[2]) + (epost ? ' (' + epost + ')' : '') + '\n' + visPeriode(p) + '\nPris: ' + formaterKroner(pris) +
+      '\n\nJA: lag PDF og send e-post til kunden (ber om svar «Ja, jeg godtar kontrakten»).' +
+      '\nNEI: bare lag PDF-en, så sender du den selv.' + (iTestmodus() ? '\n\n(TESTMODUS: e-post går bare til TEST_EPOST.)' : ''),
+    ui.ButtonSet.YES_NO_CANCEL);
+  if (valg === ui.Button.CANCEL || valg === ui.Button.CLOSE) return;
+  if (valg === ui.Button.YES && !epost) return ui.alert('Raden mangler e-postadresse (kolonne E).');
+
+  var referanse = String(rad[10] || '').trim();
+  if (!referanse) {
+    referanse = genererRandomStreng(8);
+    sheet.getRange(radnr, 11).setValue(referanse);
+    rad[10] = referanse;
+  }
+  var pdf = lagKontraktPdf(rad, p, tz, true);
+  sheet.getRange(radnr, KOL_KONTRAKT_SENDT).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'));
+  sheet.getRange(radnr, KOL_KONTRAKT_LENKE).setValue(pdf.getUrl());
+
+  if (valg === ui.Button.YES) {
+    var navn = String(rad[2] || '').trim() || 'deg';
+    var tekst = 'Hei ' + navn + ',\n\n' +
+      'Vedlagt er kontrakten for leie av Neptun i ny utgave. Den erstatter kontrakten du eventuelt har fått fra oss tidligere.\n\n' +
+      'Periode: ' + visPeriode(p) + '\n' + (rad[11] ? 'Leietype: ' + rad[11] + '\n' : '') + 'Pris: ' + formaterKroner(pris) + '\n\n' +
+      'Les gjennom kontrakten, og svar på denne e-posten med «Ja, jeg godtar kontrakten». ' +
+      'Du kan også signere kontrakten og sende den tilbake til oss.\n\n' +
+      'Faktura sendes ca. tre uker før leiedato. Avbestillingsvilkårene står i punkt 10 i kontrakten.' + SIGNATUR;
+    sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob()]);
+    ui.alert('Kontrakten er sendt' + (iTestmodus() ? ' (til TEST_EPOST)' : ' til ' + epost) + '.\n\n' +
+      'Når kunden svarer ja: skriv datoen i Godtatt (U) og sett status Signert.');
+  } else {
+    ui.alert('Kontrakten er laget:\n' + pdf.getUrl() + '\n\nNår kunden svarer ja: skriv datoen i Godtatt (U) og sett status Signert.');
   }
 }
 

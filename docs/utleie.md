@@ -100,6 +100,12 @@ Status Godkjent → pris fylles inn i Q → admin: Neptun → Send kontrakt (val
 3. Klikk i raden og velg **Neptun → Send kontrakt (valgt rad)**. Du får se en oppsummering før noe sendes.
 4. Når kunden har godtatt, blir status **Signert**, og du får e-post.
 
+**Kontrakt uten lenke (svar på e-post).** Fram til nettsiden er åpen for alle, og for kunder som allerede har fått kontrakt i gammelt format, brukes **Neptun → Kontrakt uten lenke, svar på e-post (valgt rad)**. Status må være Godkjent og pris fylt inn. Du velger:
+- **Ja:** PDF lages og sendes til kunden med beskjed om å svare «Ja, jeg godtar kontrakten» (eller signere og returnere). E-posten sier at den erstatter en eventuell tidligere kontrakt.
+- **Nei:** bare PDF-en lages (lenke i W), så sender du den selv.
+
+Punkt 11 i kontrakten og teksten under leietakers signatur tilpasses automatisk (`{{SIGNERING}}` og `{{SIGNERING_KORT}}`). Når kunden har svart ja: skriv datoen i **Godtatt (U)** og sett status **Signert**. Da lages fakturagrunnlaget som vanlig. Wix-rader mangler ofte leietype (L) og til-dato (M). Fyll dem inn før kontrakten lages, så de står riktig i kontrakten.
+
 Sendes kontrakten på nytt, for eksempel etter at prisen er endret, lages en ny PDF. Lenken er den samme. Når kunden har godtatt, kan kontrakten ikke sendes på nytt. Foreningsarrangementer får ingen kontrakt.
 
 Godkjenningssiden viser bare referanse, periode, leietype og pris, ingen kontaktinfo. Lenken inneholder en tilfeldig nøkkel på 24 tegn, så den kan ikke gjettes.
@@ -116,6 +122,7 @@ Godkjenningssiden viser bare referanse, periode, leietype og pris, ingen kontakt
 | `{{SPESIELL_AVTALE}}` | R («Ingen» hvis tom) |
 | `{{KONTRAKTSDATO}}` | Dagens dato |
 | `{{UTLEIER_NAVN}}` | Skriptegenskapen `UTLEIER_NAVN` |
+| `{{SIGNERING}}`, `{{SIGNERING_KORT}}` | Punkt 11 og teksten under leietakers signatur: godkjenning via lenke, eller svar på e-post |
 
 Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller rediger Google-dokumentet direkte og legg en ny kopi i repoet). Variablene må stå uendret.
 
@@ -244,7 +251,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 10. Sjekk at kalenderen har hendelser for kommende reservasjoner og at prisene er fylt inn i Q.
 11. Sett skriptegenskapen `TESTMODUS` = `av`. Send en ny test fra Wix. Nå skal kontoret få e-posten. Slett testradene.
 
-**Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Send ikke kontrakter til ekte kunder med «Send kontrakt» før siden er åpen for alle. Bruk dagens kontraktsrutine fram til da. Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
+**Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
 
 **Etterpå:** La testkopien stå, og bruk den til senere tester. `APPS_SCRIPT_URL` og `APPS_SCRIPT_SECRET` for *Deploy Previews* kan stå som de er. Får «Neste publisering» et nytt nummer, må `NETTSIDE_URL` i testkopien oppdateres.
 
