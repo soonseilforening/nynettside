@@ -12,12 +12,16 @@ export default function Hero() {
       <div className="absolute inset-0">
         <img
           src={heroImg}
-          alt="Seilbåter i regatta på Oslofjorden"
-          className="h-full w-full object-cover"
+          alt="Dronebilde over havna i Son med foreningens brygge og seilbåter i regatta"
+          className="h-full w-full object-cover object-[15%_center] lg:object-center"
           loading="eager"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0C1C8C]/80 via-[#0C1C8C]/65 to-[#0C1C8C]/85" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C1C8C]/70 to-transparent" />
+        {/* Mobil/nettbrett: teksten dekker hele bredden, så overlegget må dekke hele bildet */}
+        <div className="absolute inset-0 bg-[#0C1C8C]/50 lg:hidden" />
+        {/* Desktop: blått bare bak teksten til høyre, så bryggen til venstre vises i fulle farger */}
+        <div className="absolute inset-0 hidden lg:block bg-gradient-to-l from-[#0C1C8C]/75 via-[#0C1C8C]/50 via-35% to-transparent to-62%" />
+        {/* Mørk stripe øverst så menyen er lesbar mot himmelen */}
+        <div className="absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-[#0C1C8C]/60 to-transparent" />
       </div>
 
       {/* Værstripe rett under menyen */}
@@ -27,21 +31,21 @@ export default function Hero() {
 
       {/* Content */}
       <div className="relative container-px mx-auto max-w-7xl w-full pt-36 pb-16 sm:pt-40 sm:pb-20">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl lg:ml-auto lg:text-right">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-500 uppercase tracking-[0.16em] text-white backdrop-blur-sm animate-fade-up">
             <span className="h-1.5 w-1.5 rounded-full bg-white/80 animate-pulse" />
             Est. 1919 · Son ved Oslofjorden
           </span>
 
           <h1
-            className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-700 leading-[1.08] tracking-tight text-white animate-fade-up"
+            className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-700 leading-[1.08] tracking-tight text-white [text-wrap:balance] animate-fade-up"
             style={{ animationDelay: '0.08s' }}
           >
             Seilglede og fellesskap i Son
           </h1>
 
           <p
-            className="mt-5 text-lg sm:text-xl text-slate-200 leading-relaxed max-w-xl animate-fade-up"
+            className="mt-5 text-lg sm:text-xl text-slate-200 leading-relaxed max-w-xl lg:ml-auto animate-fade-up"
             style={{ animationDelay: '0.16s' }}
           >
             Velkommen til {siteConfig.name} – for seilere i alle aldre.
@@ -49,7 +53,7 @@ export default function Hero() {
 
           {/* Dual CTAs */}
           <div
-            className="mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4 animate-fade-up"
+            className="mt-9 flex flex-col sm:flex-row lg:justify-end gap-3 sm:gap-4 animate-fade-up"
             style={{ animationDelay: '0.24s' }}
           >
             <Link
@@ -68,7 +72,7 @@ export default function Hero() {
 
           {/* Quick stat strip */}
           <div
-            className="mt-12 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg animate-fade-up"
+            className="mt-12 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg lg:ml-auto animate-fade-up"
             style={{ animationDelay: '0.32s' }}
           >
             {[

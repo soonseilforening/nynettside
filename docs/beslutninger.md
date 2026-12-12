@@ -43,3 +43,4 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 | 2026-11-23 | Nyheter og arrangementer ligger midlertidig i en konfigurasjonsfil | Holder første versjon enkel. Innholdet flyttes til Sanity når det er satt opp |
 | 2026-11-23 | Nettsiden deles opp i egne sider med React Router | Hver side får sin egen adresse. Det er lettere å lenke til og bedre for søkemotorer |
 | 2026-11-23 | Medlemsinnlogging og innmelding går via Rubic | Rubic er foreningens medlemssystem. Nettsiden lagrer ingen medlemsdata |
+| 2026-12-12 | Forsidebildet får lett blått overlegg bare bak teksten, og teksten står til høyre på store skjermer | Styret syntes forsiden var for mørk. Foreningens brygge til venstre i dronebildet skal synes. På mobil dekker et lettere overlegg hele bildet, og utsnittet flyttes mot bryggen |
