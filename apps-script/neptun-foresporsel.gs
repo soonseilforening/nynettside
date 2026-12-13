@@ -837,7 +837,7 @@ function sendKontraktValgtRad() {
   var mal = PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID');
   if (!mal) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
   var praktiskInfo = hentPraktiskInfo();
-  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info». Sjekk skriptegenskapen PRAKTISK_INFO_ID. Se docs/utleie.md.');
+  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info» som PDF. Sjekk at skriptegenskapen PRAKTISK_INFO_ID peker på PDF-filen i Google Disk. Se docs/utleie.md.');
 
   var p = periode(rad, tz);
   var oppsummering = String(rad[2]) + ' (' + epost + ')\n' + visPeriode(p) + '\n' + (rad[11] || '') + '\nPris: ' + formaterKroner(pris) +
@@ -955,7 +955,7 @@ function kontraktUtenLenkeValgtRad() {
   }
   if (!PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID')) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
   var praktiskInfo = hentPraktiskInfo();
-  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info». Sjekk skriptegenskapen PRAKTISK_INFO_ID. Se docs/utleie.md.');
+  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info» som PDF. Sjekk at skriptegenskapen PRAKTISK_INFO_ID peker på PDF-filen i Google Disk. Se docs/utleie.md.');
 
   var p = periode(rad, tz);
   var valg = ui.alert('Kontrakt uten lenke',
@@ -997,7 +997,17 @@ function hentPraktiskInfo() {
   var id = PropertiesService.getScriptProperties().getProperty('PRAKTISK_INFO_ID');
   if (!id) return null;
   try {
-    return DriveApp.getFileById(id).getBlob().setContentType('application/pdf').setName('Neptun praktisk info.pdf');
+    var fil = DriveApp.getFileById(id);
+    var type = fil.getMimeType();
+    var blob;
+    if (type === 'application/pdf') blob = fil.getBlob();
+    else if (type.indexOf('application/vnd.google-apps.') === 0 && type !== 'application/vnd.google-apps.folder' && type !== 'application/vnd.google-apps.shortcut') blob = fil.getAs('application/pdf'); // Google-dokument: eksporteres som PDF
+    else {
+      // Alt annet (Word, bilde, snarvei …) ville gitt et ødelagt vedlegg. Da stopper skriptet heller.
+      Logger.log('Praktisk info: filen «' + fil.getName() + '» er ikke en PDF (' + type + ').');
+      return null;
+    }
+    return blob.setContentType('application/pdf').setName('Neptun praktisk info.pdf');
   } catch (feil) {
     Logger.log('Praktisk info: ' + feil.message);
     return null;
