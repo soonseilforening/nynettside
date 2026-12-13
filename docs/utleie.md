@@ -53,6 +53,8 @@ Q og R brukes i kontrakten. S er en avkrysningsboks, se «Foreningsarrangement»
 
 Status: **Ny → Reservert / Venteliste → Godkjent → Signert → Fakturert**. *Ledig* brukes av admin ved behov. *Reservert*, *Godkjent*, *Signert* og *Fakturert* sperrer datoene. *Signert* settes av skriptet når kunden har godtatt kontrakten. *Fakturert* setter admin når fakturaen er sendt fra Unimicro. **Avbestilt** (kunden avbestiller) og **Avlyst** (foreningen avlyser) frigjør datoen, se «Avbestilling» under. **Avvist** brukes når en forespørsel ikke kan innfris, se «Avvisning».
 
+**Svarfrist ved Reservert:** e-posten til kunden takker for forespørselen, sier at lokalet er reservert, og ber kunden svare JA innen en frist (utsendingsdato + `SVARFRIST_DAGER`, nå 10 dager). Den sier også at kunden får tilsendt en kontrakt for signering. Fristen håndheves ikke av skriptet: svarer ikke kunden, setter admin status *Ledig* for hånd.
+
 Kolonne N fylles ut av skriptet og kobler raden til hendelsen i kalenderen. Den skal ikke endres for hånd. Slettes en rad, blir hendelsen liggende i kalenderen og må slettes der. Sett heller status til *Ledig* først, så fjernes hendelsen automatisk.
 
 Menyen **Neptun** i regnearket:

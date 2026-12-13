@@ -75,6 +75,8 @@ var KOL_AVVIST_SENDT = 26;
 // Fakturagrunnlag lages automatisk når kontrakten er signert og det er så mange dager eller færre
 // til første leiedag (kontrakten sier at faktura sendes ca. tre uker før leiedato).
 var FAKTURA_DAGER_FOR = 21;
+// Antall dager kunden har på å svare JA etter e-posten om Reservert. Datoen frigjøres ikke automatisk.
+var SVARFRIST_DAGER = 10;
 // Foreslått forfall i fakturagrunnlaget: så mange dager etter at grunnlaget er laget, men aldri etter leiedagen.
 var FORFALL_DAGER = 14;
 var FAKTURA_MAPPE_NAVN = 'Faktura Neptun';
@@ -390,6 +392,8 @@ function behandleNyeForesporsler() {
     var hva = leietype ? leietype.toLowerCase() + ', ' + visning : visning;
 
     var aar = Number(VENTELISTE_ETTER.slice(0, 4)) + 1;
+    // Svarfrist ved Reservert: utsendingsdato + SVARFRIST_DAGER. Fristen håndheves ikke automatisk.
+    var svarfrist = formaterVisning(leggTilDager(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), SVARFRIST_DAGER));
     var tekst = nesteAar
       ? 'Hei ' + navn + ',\n\nTakk for forespørselen om leie av Neptun (' + hva + ').\n\n' +
         'Booking for ' + aar + ' åpner i desember ' + (aar - 1) + ', etter at foreningens egne arrangementer for ' + aar + ' er satt opp. ' +
@@ -397,15 +401,19 @@ function behandleNyeForesporsler() {
       : opptatt
       ? 'Hei ' + navn + ',\n\nPerioden du forespør (' + hva + ') er dessverre opptatt, men du er foreløpig satt opp på en venteliste. ' +
         'Hvis du fortsatt ønsker å stå på ventelisten, svar JA på denne e-posten.' + SIGNATUR
-      : 'Hei ' + navn + ',\n\nPerioden du forespør (' + hva + ') er ledig. ' +
-        'Hvis du er interessert i lokalet, kan du svare JA på denne e-posten.' + SIGNATUR;
+      : 'Hei ' + navn + ',\n\nTakk for at du vil leie Neptun!\n\n' +
+        'Vi har reservert lokalet for deg (' + hva + ').\n\n' +
+        'For at reservasjonen skal gjelde, må du svare JA på denne e-posten innen ' + svarfrist + '. ' +
+        'Hører vi ikke fra deg innen da, kan datoen bli gitt til andre.\n\n' +
+        'Når vi har fått svaret ditt, sender vi deg en kontrakt som du signerer. Der står pris og vilkår.\n\n' +
+        'Lurer du på noe, kan du bare svare på denne e-posten.' + SIGNATUR;
 
     data[i][9] = nyStatus; // Oppdaterer i minnet, så neste rad ser endringen
     sheet.getRange(i + 1, 10).setValue(nyStatus);
     sheet.getRange(i + 1, 11).setValue(referanse);
 
     if (epost && !forening) {
-      sendTilKunde(epost, 'Forespørsel om leie. REF: ' + referanse, tekst);
+      sendTilKunde(epost, 'Forespørsel om leie av Neptun. REF: ' + referanse, tekst);
     }
   }
 
