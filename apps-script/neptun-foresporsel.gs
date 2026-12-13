@@ -324,6 +324,7 @@ function onOpen() {
     .addItem('Kontrakt uten lenke, svar på e-post (valgt rad)', 'kontraktUtenLenkeValgtRad')
     .addItem('Lag fakturagrunnlag (valgt rad)', 'lagFakturagrunnlagValgtRad')
     .addSeparator()
+    .addItem('Sjekk vedlegget praktisk info', 'sjekkPraktiskInfo')
     .addItem('Slå på automatisk kalender (én gang)', 'installerTriggere')
     .addToUi();
 }
@@ -1000,18 +1001,45 @@ function hentPraktiskInfo() {
     var fil = DriveApp.getFileById(id);
     var type = fil.getMimeType();
     var blob;
-    if (type === 'application/pdf') blob = fil.getBlob();
+    if (type === 'application/pdf') {
+      blob = fil.getBlob();
+      // Har gitt tomme vedlegg. Er blob-en tom, hentes filen direkte fra Drive i stedet.
+      if (!blob || blob.getBytes().length === 0) {
+        var svar = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&supportsAllDrives=true', {
+          headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+          muteHttpExceptions: true,
+        });
+        if (svar.getResponseCode() !== 200) {
+          Logger.log('Praktisk info: Drive svarte ' + svar.getResponseCode() + ': ' + svar.getContentText().slice(0, 200));
+          return null;
+        }
+        blob = svar.getBlob();
+      }
+    }
     else if (type.indexOf('application/vnd.google-apps.') === 0 && type !== 'application/vnd.google-apps.folder' && type !== 'application/vnd.google-apps.shortcut') blob = fil.getAs('application/pdf'); // Google-dokument: eksporteres som PDF
     else {
       // Alt annet (Word, bilde, snarvei …) ville gitt et ødelagt vedlegg. Da stopper skriptet heller.
       Logger.log('Praktisk info: filen «' + fil.getName() + '» er ikke en PDF (' + type + ').');
       return null;
     }
+    if (!blob || blob.getBytes().length === 0) {
+      Logger.log('Praktisk info: filen «' + fil.getName() + '» ga et tomt vedlegg (' + fil.getSize() + ' byte i Drive).');
+      return null; // Aldri send et tomt vedlegg
+    }
+    Logger.log('Praktisk info: ' + blob.getBytes().length + ' byte lagt ved.');
     return blob.setContentType('application/pdf').setName('Neptun praktisk info.pdf');
   } catch (feil) {
     Logger.log('Praktisk info: ' + feil.message);
     return null;
   }
+}
+
+// Menyvalg: viser om vedlegget kan hentes og hvor stort det er, uten å sende noe.
+function sjekkPraktiskInfo() {
+  var blob = hentPraktiskInfo();
+  SpreadsheetApp.getUi().alert(blob
+    ? 'Vedlegget er i orden: ' + Math.round(blob.getBytes().length / 1024) + ' kB.'
+    : 'Vedlegget kan ikke brukes (mangler, er tomt eller er ikke en PDF). Se Apps Script → Kjøringer for detaljer.');
 }
 
 // Finner raden med referanse og nøkkel. Returnerer { sheet, radnr, rad, tz } eller null.
