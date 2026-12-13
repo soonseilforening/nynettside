@@ -679,7 +679,7 @@ function behandleAvvisninger() {
         (kollidererMedForeningen(data, i, p, tz)
           ? 'Foreningens egne arrangementer for året blir satt opp før utleie, og datoen du ønsket, er tatt i bruk av foreningen.\n\n'
           : 'Datoen er allerede reservert.\n\n') +
-        'Vi beklager, og hjelper deg gjerne med å finne en annen dato. Svar på denne e-posten, så finner vi ut av det sammen.' + SIGNATUR;
+        'Vi beklager, og hjelper deg gjerne med å finne en annen dato.' + SIGNATUR;
       sendTilKunde(epost, 'Forespørsel om leie av Neptun' + (referanse ? '. REF: ' + referanse : ''), tekst);
       sheet.getRange(i + 1, KOL_AVVIST_SENDT).setValue(idag);
     }

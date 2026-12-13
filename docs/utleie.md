@@ -156,7 +156,7 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Avvisning
-Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato ved å svare på e-posten. E-posten har ingen lenke til nettsiden, fordi utleiesiden krever innlogging fram til lansering. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
+Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi utleiesiden krever innlogging fram til lansering. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
 
 - Teksten står i `behandleAvvisninger` i skriptet og kan endres der.
 - Rader uten e-postadresse og foreningsarrangementer får ingen e-post. Z blir «Ingen e-post».
