@@ -35,6 +35,7 @@
  *  SHEET_ID            Bare i en testkopi: ID-en til kopien. Mangler den, brukes det ekte regnearket.
  *  KONTRAKTSMAL_ID     ID-en til kontraktsmalen (Google-dokument) i Google Disk.
  *  KONTRAKT_MAPPE_ID   Mappen i Google Disk der kontrakt-PDF-ene lagres.
+ *  PRAKTISK_INFO_ID    ID-en til «Neptun praktisk info.pdf» i Google Disk. Sendes som vedlegg sammen med kontrakten.
  *  UTLEIER_NAVN        Navnet som står som utleier i kontrakten.
  *  NETTSIDE_URL        Adressen til nettsiden, uten / til slutt (lenken kunden godtar kontrakten på).
  *  FAKTURA_MAPPE_ID    Mappen «Faktura Neptun» i Google Disk. Mangler den, letes det etter en mappe med det navnet.
@@ -831,6 +832,8 @@ function sendKontraktValgtRad() {
   if (rad[KOL_GODTATT - 1]) return ui.alert('Kunden har allerede godtatt kontrakten.');
   var mal = PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID');
   if (!mal) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
+  var praktiskInfo = hentPraktiskInfo();
+  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info». Sjekk skriptegenskapen PRAKTISK_INFO_ID. Se docs/utleie.md.');
 
   var p = periode(rad, tz);
   var oppsummering = String(rad[2]) + ' (' + epost + ')\n' + visPeriode(p) + '\n' + (rad[11] || '') + '\nPris: ' + formaterKroner(pris) +
@@ -852,14 +855,14 @@ function sendKontraktValgtRad() {
   var lenke = nettsideUrl() + '/utleielokale/godta?ref=' + encodeURIComponent(referanse) + '&t=' + encodeURIComponent(nokkel);
   var navn = String(rad[2] || '').trim() || 'deg';
   var tekst = 'Hei ' + navn + ',\n\n' +
-    'Takk for at du vil leie Neptun! Leieforholdet er godkjent, og kontrakten ligger vedlagt.\n\n' +
+    'Takk for at du vil leie Neptun! Leieforholdet er godkjent. Vedlagt finner du kontrakten og praktisk info om lokalet.\n\n' +
     'Periode: ' + visPeriode(p) + '\n' +
     (rad[11] ? 'Leietype: ' + rad[11] + '\n' : '') +
     'Pris: ' + formaterKroner(pris) + '\n\n' +
     'Les gjennom kontrakten og godta den her:\n' + lenke + '\n\n' +
     'Når du har godtatt, er leieforholdet bindende. Faktura sendes ca. tre uker før leiedato. ' +
     'Avbestillingsvilkårene står i punkt 10 i kontrakten.' + SIGNATUR;
-  sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob()]);
+  sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob(), praktiskInfo]);
 
   sheet.getRange(radnr, KOL_KONTRAKT_SENDT).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'));
   sheet.getRange(radnr, KOL_KONTRAKT_NOKKEL).setValue(nokkel);
@@ -947,6 +950,8 @@ function kontraktUtenLenkeValgtRad() {
     if (ui.alert('Leietype mangler', 'Kolonne L (Leietype) er tom, så kontrakten får «–» som leietype. Fortsette?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   }
   if (!PropertiesService.getScriptProperties().getProperty('KONTRAKTSMAL_ID')) return ui.alert('Skriptegenskapen KONTRAKTSMAL_ID mangler. Se docs/utleie.md.');
+  var praktiskInfo = hentPraktiskInfo();
+  if (!praktiskInfo) return ui.alert('Fant ikke «Neptun praktisk info». Sjekk skriptegenskapen PRAKTISK_INFO_ID. Se docs/utleie.md.');
 
   var p = periode(rad, tz);
   var valg = ui.alert('Kontrakt uten lenke',
@@ -970,16 +975,28 @@ function kontraktUtenLenkeValgtRad() {
   if (valg === ui.Button.YES) {
     var navn = String(rad[2] || '').trim() || 'deg';
     var tekst = 'Hei ' + navn + ',\n\n' +
-      'Vedlagt er kontrakten for leie av Neptun i ny utgave. Den erstatter kontrakten du eventuelt har fått fra oss tidligere.\n\n' +
+      'Vedlagt finner du kontrakten for leie av Neptun i ny utgave og praktisk info om lokalet. Kontrakten erstatter den du eventuelt har fått fra oss tidligere.\n\n' +
       'Periode: ' + visPeriode(p) + '\n' + (rad[11] ? 'Leietype: ' + rad[11] + '\n' : '') + 'Pris: ' + formaterKroner(pris) + '\n\n' +
       'Les gjennom kontrakten, og svar på denne e-posten med «Ja, jeg godtar kontrakten». ' +
       'Du kan også signere kontrakten og sende den tilbake til oss.\n\n' +
       'Faktura sendes ca. tre uker før leiedato. Avbestillingsvilkårene står i punkt 10 i kontrakten.' + SIGNATUR;
-    sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob()]);
+    sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob(), praktiskInfo]);
     ui.alert('Kontrakten er sendt' + (iTestmodus() ? ' (til TEST_EPOST)' : ' til ' + epost) + '.\n\n' +
       'Når kunden svarer ja: skriv datoen i Godtatt (U) og sett status Signert.');
   } else {
     ui.alert('Kontrakten er laget:\n' + pdf.getUrl() + '\n\nNår kunden svarer ja: skriv datoen i Godtatt (U) og sett status Signert.');
+  }
+}
+
+// Henter «Neptun praktisk info.pdf» fra Google Disk (skriptegenskapen PRAKTISK_INFO_ID). Null hvis den mangler.
+function hentPraktiskInfo() {
+  var id = PropertiesService.getScriptProperties().getProperty('PRAKTISK_INFO_ID');
+  if (!id) return null;
+  try {
+    return DriveApp.getFileById(id).getBlob().setName('Neptun praktisk info.pdf');
+  } catch (feil) {
+    Logger.log('Praktisk info: ' + feil.message);
+    return null;
   }
 }
 

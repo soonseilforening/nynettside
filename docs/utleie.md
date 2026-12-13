@@ -128,6 +128,8 @@ Status Godkjent → pris fylles inn i Q → admin: Neptun → Send kontrakt (val
 
 Punkt 11 i kontrakten og teksten under leietakers signatur tilpasses automatisk (`{{SIGNERING}}` og `{{SIGNERING_KORT}}`). Når kunden har svart ja: skriv datoen i **Godtatt (U)** og sett status **Signert**. Da lages fakturagrunnlaget som vanlig. Wix-rader mangler ofte leietype (L) og til-dato (M). Fyll dem inn før kontrakten lages, så de står riktig i kontrakten.
 
+**Praktisk info som vedlegg.** Begge kontraktvalgene legger ved «Neptun praktisk info.pdf» sammen med kontrakten, og e-posten sier at kontrakten og praktisk info er vedlagt. PDF-en ligger i Google Disk (skriptegenskapen `PRAKTISK_INFO_ID`). Finner skriptet den ikke, stopper det med en melding, og ingenting sendes. Skal teksten endres, bytter du filen i Google Disk (*Administrer versjoner → Last opp ny versjon*, så beholdes ID-en). Filen ligger ikke i repoet fordi den inneholder telefonnumre til kontaktpersoner.
+
 Sendes kontrakten på nytt, for eksempel etter at prisen er endret, lages en ny PDF. Lenken er den samme. Når kunden har godtatt, kan kontrakten ikke sendes på nytt. Foreningsarrangementer får ingen kontrakt.
 
 Godkjenningssiden viser bare referanse, periode, leietype og pris, ingen kontaktinfo. Lenken inneholder en tilfeldig nøkkel på 24 tegn, så den kan ikke gjettes.
@@ -151,9 +153,10 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 **Oppsett (én gang):**
 1. Last opp malen til Google Disk med kontoret@soonsf.no, høyreklikk → *Åpne med* → *Google Dokumenter*. Det lages et Google-dokument. Kopier ID-en fra adressen (mellom `/d/` og `/edit`).
 2. Lag en mappe i Google Disk for kontraktene, for eksempel «Neptun kontrakter», og kopier ID-en fra adressen (etter `/folders/`).
-3. Skriptegenskaper: `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN` (navnet som står som utleier) og `NETTSIDE_URL`. Fram til lansering er `NETTSIDE_URL` = `https://soonseilforening.netlify.app`, og i testkopien er den adressen til forhåndsvisningen. Etter lansering: `https://soonseilforening.no`.
-4. Skriv overskriftene `Kontrakt sendt`, `Godtatt`, `Kontrakt-nøkkel` og `Kontrakt (lenke)` i T1–W1.
-5. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
+3. Last opp «Neptun praktisk info.pdf» til Google Disk med kontoret@soonsf.no, og kopier ID-en fra adressen (mellom `/d/` og `/view`).
+4. Skriptegenskaper: `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `PRAKTISK_INFO_ID`, `UTLEIER_NAVN` (navnet som står som utleier) og `NETTSIDE_URL`. Fram til lansering er `NETTSIDE_URL` = `https://soonseilforening.netlify.app`, og i testkopien er den adressen til forhåndsvisningen. Etter lansering: `https://soonseilforening.no`.
+5. Skriv overskriftene `Kontrakt sendt`, `Godtatt`, `Kontrakt-nøkkel` og `Kontrakt (lenke)` i T1–W1.
+6. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Avvisning
 Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi utleiesiden krever innlogging fram til lansering. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
@@ -265,7 +268,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 **Skriptegenskaper i det ekte arket.** `NETTSIDE_SECRET` finnes fra før og skal ikke endres. Legg til:
 - `TEST_EPOST`: din egen adresse. Testmodus er på helt til punkt 11.
 - `UTLEIEKALENDER_ID`: kalenderen som skal brukes. Anbefaling: lag en **ny** kalender («Neptun utleie»). Skriver Wix fortsatt til den gamle utleiekalenderen, blir det doble hendelser hvis begge bruker samme kalender.
-- `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `UTLEIER_NAVN`
+- `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `PRAKTISK_INFO_ID`, `UTLEIER_NAVN`
 - `NETTSIDE_URL`: `https://soonseilforening.netlify.app` (se merknaden under)
 - `FAKTURA_EPOST`: valgfri, f.eks. økonomiansvarlig
 - `SHEET_ID` skal **ikke** settes i det ekte arket.
