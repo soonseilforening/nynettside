@@ -6,6 +6,8 @@ Status 24.11: Siden bygges på https://soonseilforening.netlify.app. Rubic-aktiv
 
 Status 26.11: Gruppesidene har tekster og toppbilder (flettet inn i `main`). Det er 15 plassholdere igjen, og alle ligger på kurssiden (se under).
 
+Status 13.12: Kurs 1 (Nybegynnerkurs Optimist) er fylt inn. Det er 10 plassholdere igjen, i kurs 2 og 3. Den gule advarselen på kurssiden vises bare så lenge et kurs har `example: true`.
+
 ## Plassholdere som gjenstår (26.11)
 | Hvor | Hva mangler | Hvem kan svare |
 |---|---|---|

@@ -240,13 +240,12 @@ export type CourseItem = {
 export const courses: CourseItem[] = [
   {
     id: 'optimist-nybegynner',
-    title: '[EKSEMPEL – må fylles inn] Kurstittel',
-    level: '[EKSEMPEL – må fylles inn]',
+    title: 'Nybegynnerkurs Optimist',
+    level: 'Barn 7–15 år',
     description:
-      '[EKSEMPEL – må fylles inn] Beskrivelse av kurset, hvem det er for og hva man lærer.',
-    duration: '[EKSEMPEL – må fylles inn]',
-    price: '[EKSEMPEL – må fylles inn]',
-    example: true,
+      'Fra skolestart i august til høstferien trener vi ute på vannet. Etter høstferien er det svømmetrening i Grevlingen flerbrukshall hver torsdag, og etter påske er vi ute på vannet igjen. Vi legger ut informasjon om påmelding til nybegynnerkurset her og i Rubic.',
+    duration: 'Mandager og onsdager kl. 17.30–20.00',
+    price: '2 000 kr inkl. leie av båt (med forbehold om endring)',
   },
   {
     id: 'jolle-viderekommen',

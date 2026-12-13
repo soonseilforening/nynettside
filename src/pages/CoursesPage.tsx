@@ -13,13 +13,15 @@ export default function CoursesPage() {
 
       <section className="section-py bg-white">
         <div className="container-px mx-auto max-w-7xl">
-          {/* Example notice */}
+          {/* Example notice: shown while any course is still marked as example */}
+          {courses.some((c) => c.example) && (
           <div className="mb-6 flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3">
             <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
             <p className="text-sm text-amber-800">
-              Kursdetaljer, priser og tidspunkt nedenfor er eksempeltekst og vil bli fylt inn når innhold er klart.
+              Noen av kursene nedenfor har fortsatt eksempeltekst og vil bli fylt inn når innhold er klart.
             </p>
           </div>
+          )}
 
           <div className="grid md:grid-cols-2 gap-6">
             {courses.map((course) => (
