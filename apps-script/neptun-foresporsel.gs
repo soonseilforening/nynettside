@@ -54,7 +54,7 @@ var AVSENDER_ALIAS = 'utleie@soonseilforening.no';
 // Navnet på utleieansvarlig står i skriptegenskapen UTLEIEANSVARLIG_NAVN (ikke i koden). Mangler den, står bare tittelen.
 var UTLEIEANSVARLIG_NAVN = String(PropertiesService.getScriptProperties().getProperty('UTLEIEANSVARLIG_NAVN') || '').trim();
 var SIGNATUR = '\n\nVennlig hilsen\n' + (UTLEIEANSVARLIG_NAVN ? UTLEIEANSVARLIG_NAVN + '\n' : '') + 'Utleieansvarlig\nSoon Seilforening';
-var VISNING_TEKST = 'Ønsker du å se lokalet før leien, kan du svare på denne e-posten, så avtaler vi en tid.\n\n';
+var VISNING_TEKST = 'Ønsker du å se lokalet før leien, kan du sende en e-post til ' + BCC_EPOST + ', så avtaler vi en tid.';
 
 // Statuser som sperrer en dato for andre leietakere
 var SPERRENDE_STATUSER = ['reservert', 'godkjent', 'signert', 'fakturert'];
@@ -865,7 +865,7 @@ function sendKontraktValgtRad() {
     'Pris: ' + formaterKroner(pris) + '\n\n' +
     'Les gjennom kontrakten og godta den her:\n' + lenke + '\n\n' +
     'Når du har godtatt, er leieforholdet bindende. Faktura sendes ca. tre uker før leiedato. ' +
-    'Avbestillingsvilkårene står i punkt 10 i kontrakten.\n\n' + VISNING_TEKST.trim() + SIGNATUR;
+    'Avbestillingsvilkårene står i punkt 10 i kontrakten.\n\n' + VISNING_TEKST + SIGNATUR;
   sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob(), praktiskInfo]);
 
   sheet.getRange(radnr, KOL_KONTRAKT_SENDT).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'));
@@ -983,7 +983,7 @@ function kontraktUtenLenkeValgtRad() {
       'Periode: ' + visPeriode(p) + '\n' + (rad[11] ? 'Leietype: ' + rad[11] + '\n' : '') + 'Pris: ' + formaterKroner(pris) + '\n\n' +
       'Les gjennom kontrakten, og svar på denne e-posten med «Ja, jeg godtar kontrakten». ' +
       'Du kan også signere kontrakten og sende den tilbake til oss.\n\n' +
-      'Faktura sendes ca. tre uker før leiedato. Avbestillingsvilkårene står i punkt 10 i kontrakten.\n\n' + VISNING_TEKST.trim() + SIGNATUR;
+      'Faktura sendes ca. tre uker før leiedato. Avbestillingsvilkårene står i punkt 10 i kontrakten.\n\n' + VISNING_TEKST + SIGNATUR;
     sendTilKunde(epost, 'Kontrakt for leie av Neptun. REF: ' + referanse, tekst, [pdf.getBlob(), praktiskInfo]);
     ui.alert('Kontrakten er sendt' + (iTestmodus() ? ' (til TEST_EPOST)' : ' til ' + epost) + '.\n\n' +
       'Når kunden svarer ja: skriv datoen i Godtatt (U) og sett status Signert.');
