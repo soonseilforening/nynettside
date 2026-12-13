@@ -997,7 +997,7 @@ function hentPraktiskInfo() {
   var id = PropertiesService.getScriptProperties().getProperty('PRAKTISK_INFO_ID');
   if (!id) return null;
   try {
-    return DriveApp.getFileById(id).getBlob().setName('Neptun praktisk info.pdf');
+    return DriveApp.getFileById(id).getBlob().setContentType('application/pdf').setName('Neptun praktisk info.pdf');
   } catch (feil) {
     Logger.log('Praktisk info: ' + feil.message);
     return null;
