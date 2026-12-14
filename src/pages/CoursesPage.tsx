@@ -1,6 +1,6 @@
 import { GraduationCap, Clock, Users, Tag, ArrowUpRight, AlertCircle } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
-import { courses, externalLinks, siteConfig } from '@/siteConfig';
+import { courses, siteConfig } from '@/siteConfig';
 
 export default function CoursesPage() {
   return (
@@ -59,9 +59,10 @@ export default function CoursesPage() {
                   </span>
                 </div>
 
+                {course.signupUrl && (
                 <div className="mt-5 pt-4 border-t border-slate-100">
                   <a
-                    href={externalLinks.rubicSignup}
+                    href={course.signupUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-[#0C1C8C] px-4 py-3 text-sm font-600 text-white hover:bg-[#0C1C8C]/90 transition-colors"
@@ -70,6 +71,7 @@ export default function CoursesPage() {
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
+                )}
               </article>
             ))}
           </div>

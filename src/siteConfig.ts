@@ -234,6 +234,8 @@ export type CourseItem = {
   description: string;
   duration: string;
   price: string;
+  // Påmeldingslenke (f.eks. Rubic). Knappen «Meld deg på kurs» vises bare når denne er satt.
+  signupUrl?: string;
   example?: boolean;
 };
 

@@ -186,3 +186,6 @@ Utleieskjemaet er beskrevet i `docs/utleie.md`.
 - Hvilket innhold skal flyttes fra dagens Wix-side til de nye sidene?
 - Skal medlemmene kunne logge inn på nettsiden, eller holder det med lenker til Rubic?
 - Når skal domenet flyttes til Netlify?
+
+### Påmeldingslenke på kurssiden
+Kursene ligger i `courses` i `src/siteConfig.ts`. Knappen «Meld deg på kurs» vises bare når kurset har `signupUrl` (lenken til påmeldingen i Rubic). Uten `signupUrl` vises ingen knapp. Legg inn lenken når påmeldingen åpner.
