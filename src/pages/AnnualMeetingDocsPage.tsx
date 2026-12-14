@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, FileText, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, FolderOpen } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
-import { annualMeetings, annualMeetingsIntro, siteConfig } from '@/siteConfig';
+import { annualMeetingsFolderUrl, annualMeetingsIntro, siteConfig } from '@/siteConfig';
 
+// Årsmøtedokumentene ligger i en delt Google Drive-mappe. Siden lenker dit.
+// Se docs/arsmotedokumenter.md.
 export default function AnnualMeetingDocsPage() {
   return (
     <>
@@ -10,40 +12,30 @@ export default function AnnualMeetingDocsPage() {
 
       <section className="section-py bg-white">
         <div className="container-px mx-auto max-w-3xl">
-          <div className="space-y-6">
-            {annualMeetings.map((meeting) => (
-              <article
-                key={meeting.year}
-                className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"
+          <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 p-6 sm:p-8 shadow-sm">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0C1C8C] text-white">
+              <FolderOpen className="h-5 w-5" />
+            </span>
+            <h2 className="mt-4 font-display text-xl font-700 text-slate-900">Dokumentene ligger i Google Drive</h2>
+            <p className="mt-2 text-slate-600 leading-relaxed">
+              Hvert årsmøte har sin egen mappe, for eksempel «Årsmøte 2025». Der finner du sakspapirene og referatet.
+              Du trenger ikke Google-konto for å lese dokumentene.
+            </p>
+
+            {annualMeetingsFolderUrl ? (
+              <a
+                href={annualMeetingsFolderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C1C8C] px-6 py-3.5 text-base font-600 text-white shadow-lg hover:bg-[#0C1C8C]/90 hover:-translate-y-0.5 transition-all duration-200"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-display text-xl font-700 text-slate-900">
-                    Årsmøte {meeting.year}
-                  </h2>
-                  <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
-                    <CalendarDays className="h-4 w-4 text-[#0C1C8C]" />
-                    {meeting.date}
-                  </span>
-                </div>
-                <ul className="mt-4 divide-y divide-slate-100">
-                  {meeting.documents.map((doc) => (
-                    <li key={doc.url}>
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center gap-3 py-3 text-sm font-600 text-[#0C1C8C] hover:underline"
-                      >
-                        <FileText className="h-5 w-5 shrink-0" />
-                        <span className="flex-1">{doc.label}</span>
-                        <span className="text-xs font-500 text-slate-400 no-underline">PDF</span>
-                        <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0C1C8C]" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+                Åpne årsmøtedokumentene <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ) : (
+              <p className="mt-6 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+                Dokumentene legges ut her snart.
+              </p>
+            )}
           </div>
 
           <p className="mt-8 text-sm text-slate-600">

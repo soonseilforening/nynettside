@@ -540,48 +540,13 @@ export const trainingFeeInfo: { title: string; paragraphs: string[]; groups: Fee
   ],
 };
 
-// Årsmøtedokumenter – vises på /om-oss/arsmotedokumenter. Nyeste årsmøte øverst.
-// Slik legger du til et nytt år: kopier en blokk, endre år, dato og dokumenter.
-// PDF-ene legges i public/dokumenter/arsmote/ og lenkes som '/dokumenter/arsmote/<filnavn>.pdf'.
-// NB: Lenkene til wixstatic/soonseilforening.no/_files slutter å virke når domenet flyttes fra Wix.
-// Se docs/lansering.md.
-export type MeetingDocument = { label: string; url: string };
-export type AnnualMeeting = { year: number; date: string; documents: MeetingDocument[] };
-
+// Årsmøtedokumenter – vises på /om-oss/arsmotedokumenter.
+// Dokumentene ligger i en delt Google Drive-mappe med én undermappe per år
+// («Årsmøte 2025», «Årsmøte 2026» …). Nettsiden lenker bare til hovedmappen,
+// så nye dokumenter legges rett i Drive uten at koden må endres.
+// Mappen må være delt som «Alle som har linken kan se». Se docs/arsmotedokumenter.md.
 export const annualMeetingsIntro =
   'Her finner du dokumentene til årsmøtene i Soon Seilforening. Sakspapirene legges ut i forkant av hvert årsmøte, og referatet legges ut etterpå.';
 
-export const annualMeetings: AnnualMeeting[] = [
-  {
-    year: 2025,
-    date: '10. februar 2025',
-    documents: [
-      { label: 'Årsmelding 2024', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_3a899df5a2c3474aa2f1d03eab67d612.pdf' },
-      { label: 'Referat årsmøte 2025', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_4f50391b79c048f1967387eac7c68d47.pdf' },
-    ],
-  },
-  {
-    year: 2024,
-    date: '15. februar 2024',
-    documents: [
-      { label: 'Årsmelding 2023', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_8cec170f30ab4ae1ad5cd1a3ddaa8cef.pdf' },
-      { label: 'Referat årsmøte 2024', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_ccea081d81a041dab8c4f8dfc4147919.pdf' },
-    ],
-  },
-  {
-    year: 2023,
-    date: '2. mars 2023',
-    documents: [
-      { label: 'Årsmelding 2022', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_be256b525fc9430fb1947f54c75ef8e3.pdf' },
-      { label: 'Referat årsmøte 2023', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_7486af4b2a4f4c8f9a35ae4dfd9e3397.pdf' },
-    ],
-  },
-  {
-    year: 2022,
-    date: '17. mars 2022',
-    documents: [
-      { label: 'Årsmelding 2021', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_5a5752c0fdd746ae8b7adc551d6ff236.pdf' },
-      { label: 'Referat årsmøte 2022', url: 'https://www.soonseilforening.no/_files/ugd/5f0a4c_9abe68111b084a138d4b06b87eb0e562.pdf' },
-    ],
-  },
-];
+// Lenken til hovedmappen i Google Drive. Tom streng = siden viser «kommer snart».
+export const annualMeetingsFolderUrl = '';

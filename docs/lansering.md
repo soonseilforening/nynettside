@@ -30,7 +30,7 @@ Nettsiden lanseres samtidig som foreningen går over til Google Workspace, planl
 
 ## Dokumenter som ligger hos Wix
 
-- Årsmøtedokumentene (`annualMeetings` i `src/siteConfig.ts`) lenker i dag til PDF-er på soonseilforening.no/_files/... hos Wix. De slutter å virke når domenet flyttes. Før lansering: last ned PDF-ene, legg dem i `public/dokumenter/arsmote/` og bytt lenkene til `/dokumenter/arsmote/<filnavn>.pdf`.
+- Årsmøtedokumentene: Drive-mappen må være opprettet på foreningens Google Workspace, delt som «Alle som har linken – Leser», og lenken lagt inn i `annualMeetingsFolderUrl` i `src/siteConfig.ts`. De gamle PDF-ene fra Wix (2022–2025, lenkene står i git-historikken til `src/siteConfig.ts`) må lastes ned og legges i hver sin årsmappe før domenet flyttes. Se `docs/arsmotedokumenter.md`.
 
 ## Teknisk
 

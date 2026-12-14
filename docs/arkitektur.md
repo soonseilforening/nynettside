@@ -106,7 +106,7 @@ Hver side har sin egen adresse (React Router). Filen `public/_redirects` sørger
 | – Kjølbåt-Sport | `/om-oss/kjolbat-sport` | Gruppeside |
 | – Ladies Sailing | `/om-oss/ladies-sailing` | Gruppeside (navnet skal avklares med gruppeleder) |
 | – Drake | `/om-oss/drake` | Gruppeside |
-| – Årsmøtedokumenter | `/om-oss/arsmotedokumenter` | Årsmelding og referat per årsmøte, nyeste øverst (`annualMeetings` i `src/siteConfig.ts`) |
+| – Årsmøtedokumenter | `/om-oss/arsmotedokumenter` | Lenke til delt Google Drive-mappe med én undermappe per årsmøte (`annualMeetingsFolderUrl` i `src/siteConfig.ts`, se `docs/arsmotedokumenter.md`) |
 
 Sider merket med «–» er undersider og vises som underpunkter i menyen. Adressene bruker bare ASCII-tegn (`kjolbat`, ikke `kjølbåt`).
 
