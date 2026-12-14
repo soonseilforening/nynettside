@@ -119,7 +119,7 @@ Publisering krever innlogging (`npx sanity login`) eller en token med rollen **D
 
 ### Publisere Studio og importere fra GitHub (uten egen maskin)
 
-Arbeidsflyten **Sanity** (`.github/workflows/sanity.yml`) kjøres for hånd: GitHub → *Actions* → *Sanity* → *Run workflow* → velg branch og oppgave:
+Arbeidsflyten **Sanity** (`.github/workflows/sanity.yml`) kjøres for hånd: GitHub → *Actions* → *Sanity* → *Run workflow*. La «Use workflow from» stå på `main`. Arbeidsflyten henter koden fra branchen i feltet «branch» (standard `utvikling`; sett `main` etter publisering). Velg oppgave:
 
 - `publiser-studio` – publiserer Studio fra den valgte branchen (nødvendig når innholdstyper endres)
 - `importer-arshjul` – kjører importen av årshjulet for 2027 (trygt å kjøre flere ganger, overskriver ingenting)
