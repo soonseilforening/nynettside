@@ -262,7 +262,7 @@ export const courses: CourseItem[] = [
     level: 'Voksne, ingen forkunnskaper',
     description:
       'Kurset gir deg grunnleggende kompetanse i å bemanne og håndtere en seilbåt på en trygg måte. Du lærer både praktiske ferdigheter og grunnleggende teori, og vi avslutter med en seiltur der vi øver på det vi har gått gjennom. Kurset er også en sosial arena. Du får en introduksjon til Soon Seilforening og hva du kan gjøre videre, enten du vil seile lengre turer eller være med på regatta. Undervisningen er rolig og grundig, så kurset passer også om du kjenner litt på usikkerhet eller engstelse. Du trenger ingen forkunnskaper.',
-    duration: 'Om våren',
+    duration: 'Til våren',
     price: 'Mer info og påmelding legges ut i januar',
   },
 ];
