@@ -1,0 +1,50 @@
+# Kjøres for hånd fra GitHub: Actions → «Sanity» → Run workflow.
+# Se docs/sanity.md, avsnittet «Publisere Studio og importere fra GitHub».
+#
+# Hemmeligheter (Settings → Secrets and variables → Actions):
+#   SANITY_DEPLOY_TOKEN  token med rollen «Deploy Studio» (for å publisere Studio)
+#   SANITY_WRITE_TOKEN   token med rollen «Editor» (for import av innhold)
+
+name: Sanity
+
+on:
+  workflow_dispatch:
+    inputs:
+      oppgave:
+        description: Hva skal gjøres?
+        type: choice
+        options:
+          - publiser-studio
+          - importer-arshjul
+          - begge
+        default: publiser-studio
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    env:
+      SANITY_STUDIO_PROJECT_ID: dzgfs6fk
+      SANITY_STUDIO_DATASET: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+
+      - name: Publiser Studio
+        if: inputs.oppgave == 'publiser-studio' || inputs.oppgave == 'begge'
+        run: npx sanity deploy -y
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+
+      - name: Importer årshjul 2027
+        if: inputs.oppgave == 'importer-arshjul' || inputs.oppgave == 'begge'
+        run: node scripts/import-arshjul-2027.mjs
+        env:
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}

@@ -19,9 +19,6 @@ export const externalLinks = {
     'https://app.rubic.no/Account/Signup?organizationID=47373',
   manage2sail: 'https://www.manage2sail.com/',
   weatherWindy: 'https://www.windy.com/?59.524,10.687,10',
-  // PDF-utgave av årshjulet (publisert fra Google Sheet). Se docs/integrasjoner/arshjul.md
-  arshjulPdf:
-    'https://docs.google.com/spreadsheets/d/e/2PACX-1vTQbksWekHTl9I8a-1vSxKeqh_AvEpZKIe85kXwUSyt8iEInMQckIGx745WGiST7QOD-AnkCtdnYQze/pub?gid=0&single=true&output=pdf',
   weatherYr: 'https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/1-60234/Norge/Akershus/Vestby/Son',
 };
 

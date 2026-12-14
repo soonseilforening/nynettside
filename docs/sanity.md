@@ -1,10 +1,10 @@
-# Sanity – nyheter
+# Sanity – nyheter og årshjul
 
-Sist oppdatert: 23. november 2026
+Sist oppdatert: 14. desember 2026
 
 ## Kort fortalt
 
-Nyhetene skrives i **Sanity Studio**, og nettsiden henter dem derfra. Skribentene trenger verken GitHub, Bolt eller Netlify.
+Nyhetene og årshjulet skrives i **Sanity Studio**, og nettsiden henter dem derfra. Skribentene trenger verken GitHub, Bolt eller Netlify.
 
 | Del | Hvor |
 |---|---|
@@ -39,6 +39,30 @@ Gratisplanen: 0 kr, opptil 20 brukere og 10 000 dokumenter. Datasettene er offen
 | `slug` | Adresse | Ja |
 
 Foreslåtte kategorier (fra dagens Wix-blogg): Styret, Jolle, Kjølbåt, Regatta, Kurs og utdanning, Neptun, Hollænderseilasen.
+
+### Årshjul (`annualEvent`)
+
+Vises på `/aktiviteter/arshjul`. Bare de viktigste aktivitetene, også for folk som ikke er medlemmer: regattaer, kurs (f.eks. Peiling på seiling, kurs for voksne), dugnader, årsmøte og åpne arrangementer. **Ikke** vanlige treninger og ikke styremøter.
+
+| Felt | Navn i Studio | Påkrevd | Forklaring |
+|---|---|---|---|
+| `title` | Navn på aktiviteten | Ja | Maks 80 tegn |
+| `startDate` | Dato (fra) | Ja | |
+| `endDate` | Dato (til) | Nei | Bare ved flere dager. Kan ikke være før fra-datoen |
+| `time` | Klokkeslett | Nei | Fritekst, f.eks. «kl. 10–15» |
+| `eventType` | Type | Ja | Regatta, Kurs, Dugnad, Klubbkveld og sosialt, Møte, Annet |
+| `group` | Gruppe | Ja | Alle, Jolle, Kjølbåt, Sportsbåt, Drake, Ladies Sailing. «Alle» vises uansett hvilken gruppe man filtrerer på |
+| `openToPublic` | Åpent for alle | Nei | Gir merket «Åpent for alle» |
+| `location` | Sted | Nei | |
+| `description` | Kort beskrivelse | Nei | Maks 300 tegn |
+| `link` | Lenke til påmelding eller mer informasjon | Nei | Rubic, Manage2Sail, en nyhet osv. |
+| `contactEmail` | Kontakt (e-post) | Nei | **Bare funksjonsadresser** (jolle@soonsf.no osv.), siden datasettet er offentlig |
+
+Nettsiden viser kommende aktiviteter per måned, med filter for type og gruppe og søk. «Vis også det som har vært i år» viser hele inneværende år. Endringer i Studio vises på nettsiden med en gang. Typer og grupper er definert i `studio/schemaTypes/annualEvent.ts` og må endres tilsvarende i `src/pages/AnnualWheelPage.tsx`.
+
+**Fram til 14.12.2026** ble årshjulet hentet fra et publisert Google Sheet på en privat konto. Det brukes ikke lenger av den nye nettsiden (Wix-siden bruker det fortsatt fram til lansering).
+
+**Import fra utleiearket (14.12.2026):** foreningens egne arrangementer for 2027 i «Neptun forespørsel» (kryss i kolonne S) ble lagt inn med `studio/scripts/import-arshjul-2027.mjs`: Frostbite, Årsmøte, Vårdugnad, Studentligaen, Seilsportsligaen, Sooningen og Wood in Soon, NM Drake og Høstdugnad. Styremøtene er utelatt. Det er en engangsimport. Nye arrangementer legges inn i Studio. Gruppe, sted og kontakt er satt ut fra navnet og bør sjekkes i Studio.
 
 ## Innhold flyttet fra Wix
 
@@ -91,6 +115,23 @@ npm run deploy
 Studio blir da tilgjengelig på soonseilforening.sanity.studio. Skribentene logger inn der.
 
 Publisering krever innlogging (`npx sanity login`) eller en token med rollen **Deploy Studio** i miljøvariabelen `SANITY_AUTH_TOKEN`. Tokens skal aldri committes, og bør trekkes tilbake etter bruk.
+
+### Publisere Studio og importere fra GitHub (uten egen maskin)
+
+Arbeidsflyten **Sanity** (`.github/workflows/sanity.yml`) kjøres for hånd: GitHub → *Actions* → *Sanity* → *Run workflow* → velg branch og oppgave:
+
+- `publiser-studio` – publiserer Studio fra den valgte branchen (nødvendig når innholdstyper endres)
+- `importer-arshjul` – kjører importen av årshjulet for 2027 (trygt å kjøre flere ganger, overskriver ingenting)
+- `begge`
+
+Den trenger to hemmeligheter under *Settings → Secrets and variables → Actions* i repoet. Lag tokenene på sanity.io/manage → prosjektet → *API* → *Tokens*:
+
+| Hemmelighet | Token-rolle |
+|---|---|
+| `SANITY_DEPLOY_TOKEN` | Deploy Studio |
+| `SANITY_WRITE_TOKEN` | Editor |
+
+Tokenene ligger bare i GitHub og vises aldri i loggen. Slett `SANITY_WRITE_TOKEN` (både i GitHub og i Sanity) når importen er gjort, hvis den ikke skal brukes igjen. Kostnad: gratis (GitHub Actions er gratis for offentlige repoer).
 
 ### CORS
 

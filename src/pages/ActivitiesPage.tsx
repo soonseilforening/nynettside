@@ -23,7 +23,7 @@ export default function ActivitiesPage() {
             <span className="flex-1">
               <span className="block font-display text-lg font-700 text-slate-900">Årshjulet</span>
               <span className="block text-sm text-slate-600">
-                Hele året samlet: klubbkvelder, kurs, regattaer, dugnader og styremøter.
+                De store begivenhetene gjennom året: regattaer, kurs, dugnader og arrangementer.
               </span>
             </span>
             <ArrowRight className="h-5 w-5 text-[#0C1C8C] transition-transform group-hover:translate-x-1" />
