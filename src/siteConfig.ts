@@ -257,14 +257,13 @@ export const courses: CourseItem[] = [
     price: 'Mer info og påmelding kommer til våren',
   },
   {
-    id: 'kjolbat-kurs',
-    title: '[EKSEMPEL – må fylles inn] Kurstittel',
-    level: '[EKSEMPEL – må fylles inn]',
+    id: 'seilkurs-voksne',
+    title: 'Seilkurs for voksne',
+    level: 'Voksne, ingen forkunnskaper',
     description:
-      '[EKSEMPEL – må fylles inn] Beskrivelse av kurset, hvem det er for og hva man lærer.',
-    duration: '[EKSEMPEL – må fylles inn]',
-    price: '[EKSEMPEL – må fylles inn]',
-    example: true,
+      'Kurset gir deg grunnleggende kompetanse i å bemanne og håndtere en seilbåt på en trygg måte. Du lærer både praktiske ferdigheter og grunnleggende teori, og vi avslutter med en seiltur der vi øver på det vi har gått gjennom. Kurset er også en sosial arena. Du får en introduksjon til Soon Seilforening og hva du kan gjøre videre, enten du vil seile lengre turer eller være med på regatta. Undervisningen er rolig og grundig, så kurset passer også om du kjenner litt på usikkerhet eller engstelse. Du trenger ingen forkunnskaper.',
+    duration: 'Om våren',
+    price: 'Mer info og påmelding kommer til våren',
   },
 ];
 
