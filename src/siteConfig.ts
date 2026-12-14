@@ -253,7 +253,7 @@ export const courses: CourseItem[] = [
     level: 'Barn, nybegynnere',
     description:
       'Peiling på seiling er en sommerseilskole som bygger på et godt gjennomarbeidet program fra Norges Seilforbund. Den er først og fremst for nybegynnere, og i løpet av uken lærer barna å håndtere en Optimistjolle. Hver dag har sine egne mål, så kunnskapen om seiling og båtliv vokser gjennom uken. Etter en uke med Peiling på seiling er barnet godt rustet til å begynne på seilkurs til høsten.',
-    duration: 'Én uke om sommeren',
+    duration: 'Én uke om sommeren: uke 26 eller uke 33',
     price: 'Mer info og påmelding kommer til våren',
   },
   {
