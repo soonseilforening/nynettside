@@ -549,4 +549,4 @@ export const annualMeetingsIntro =
   'Her finner du dokumentene til årsmøtene i Soon Seilforening. Sakspapirene legges ut i forkant av hvert årsmøte, og referatet legges ut etterpå.';
 
 // Lenken til hovedmappen i Google Drive. Tom streng = siden viser «kommer snart».
-export const annualMeetingsFolderUrl = '';
+export const annualMeetingsFolderUrl = 'https://drive.google.com/drive/folders/1SG6BYy1isaUoeGwXtS7CsK2XzrnkDFfU';
