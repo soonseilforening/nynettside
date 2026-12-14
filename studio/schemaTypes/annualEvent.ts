@@ -112,10 +112,16 @@ export const annualEvent = defineType({
     {title: 'Dato', name: 'startDateAsc', by: [{field: 'startDate', direction: 'asc'}]},
   ],
   preview: {
-    select: {title: 'title', start: 'startDate', end: 'endDate', group: 'group'},
-    prepare({title, start, end, group}) {
+    select: {title: 'title', start: 'startDate', end: 'endDate', group: 'group', eventType: 'eventType'},
+    prepare({title, start, end, group, eventType}) {
       const d = (s?: string) => (s ? s.split('-').reverse().join('.') : '')
-      return {title, subtitle: `${d(start)}${end && end !== start ? ` – ${d(end)}` : ''} · ${group ?? ''}`}
+      const label = (list: {title: string; value: string}[], v?: string) => list.find((x) => x.value === v)?.title
+      const parts = [
+        `${d(start)}${end && end !== start ? ` – ${d(end)}` : ''}`,
+        label(EVENT_TYPES, eventType),
+        label(EVENT_GROUPS, group),
+      ].filter(Boolean)
+      return {title, subtitle: parts.join(' · ')}
     },
   },
 })

@@ -10,6 +10,7 @@ Nyhetene og årshjulet skrives i **Sanity Studio**, og nettsiden henter dem derf
 |---|---|
 | Sanity-prosjekt | `soonseilforening` på sanity.io/manage, prosjekt-ID `dzgfs6fk` |
 | Dataset | `production` |
+| Språk i Studio | Norsk bokmål (`@sanity/locale-nb-no`, fra 14.12.2026) |
 | Studio (redigeringssiden) | https://soonseilforening.sanity.studio (publisert 23.11.2026). Koden ligger i `/studio` |
 | Nettsiden | Henter nyheter fra Sanity (kun lesing, ingen API-nøkkel) |
 
