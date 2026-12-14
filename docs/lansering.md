@@ -35,4 +35,5 @@ Nettsiden lanseres samtidig som foreningen går over til Google Workspace, planl
 - `https://soonseilforening.netlify.app` er lagt inn som CORS-origin i Sanity (for testversjonen).
 - `https://www.soonseilforening.no` og `https://soonseilforening.no` er lagt inn som CORS-origin i Sanity.
 - Fjern CORS-jokertegnet for Bolt (`*.local-credentialless.webcontainer-api.io`) hvis Bolt ikke brukes lenger.
+- Etter at Wix er slått av: arkiver de to Apps Script-nettappene som ikke brukes («DoPost» og den eldre «DoPost»). Behold «doPost-script_1», som nettsiden bruker. Kontroller først i Utførelser at det ikke kommer kall til de andre.
 - Domenet flyttes fra Wix til Netlify (DNS). Dette kan ikke angres raskt, så det avtales på forhånd.
