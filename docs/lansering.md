@@ -30,7 +30,7 @@ Nettsiden lanseres samtidig som foreningen går over til Google Workspace, planl
 
 ## Dokumenter som ligger hos Wix
 
-- Årsmøtedokumentene: Drive-mappen må være opprettet på foreningens Google Workspace, delt som «Alle som har linken – Leser», og lenken lagt inn i `annualMeetingsFolderUrl` i `src/siteConfig.ts`. De gamle PDF-ene fra Wix (2022–2025, lenkene står i git-historikken til `src/siteConfig.ts`) må lastes ned og legges i hver sin årsmappe før domenet flyttes. Se `docs/arsmotedokumenter.md`.
+- Årsmøtedokumentene: ferdig 14.12.2026. Drive-mappen «08 Årsmøte Public» (eier kontoret@soonsf.no) er delt med lenke, og PDF-ene fra Wix (2022–2025) er flyttet dit. Se `docs/arsmotedokumenter.md`.
 
 ## Teknisk
 

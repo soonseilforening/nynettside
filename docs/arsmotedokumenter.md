@@ -8,7 +8,7 @@ Siden `/om-oss/arsmotedokumenter` (under Om oss i menyen) lenker til en delt Goo
 Kostnad: gratis (Google Workspace for Nonprofits).
 
 ## Mappestruktur i Google Drive
-- Én hovedmappe, for eksempel «Årsmøtedokumenter», på foreningens Google Workspace-konto. Den skal ikke ligge på en privat konto.
+- Hovedmappen heter «08 Årsmøte Public» og eies av kontoret@soonsf.no. Den skal ikke flyttes til en privat konto.
 - Én undermappe per årsmøte: «Årsmøte 2022», «Årsmøte 2023», «Årsmøte 2024» …
 - I hver undermappe ligger sakspapirene (innkalling, årsmelding, regnskap) og referatet, helst som PDF.
 
@@ -22,6 +22,9 @@ Bare de som skal legge ut dokumenter (styret og kontoret), skal ha redigeringsti
 2. Legg sakspapirene der før årsmøtet, og referatet etterpå.
 
 Nettsiden trenger ingen endring. Den lenker alltid til hovedmappen.
+
+## Dokumentene fra Wix
+Årsmeldinger og referater for 2022–2025 ble lastet ned fra Wix-siden 14.12.2026 og lagt i hver sin årsmappe.
 
 ## Filer i koden
 - `src/pages/AnnualMeetingDocsPage.tsx` – selve siden.
