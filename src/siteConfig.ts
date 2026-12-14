@@ -248,14 +248,13 @@ export const courses: CourseItem[] = [
     price: '2 000 kr inkl. leie av båt (med forbehold om endring)',
   },
   {
-    id: 'jolle-viderekommen',
-    title: '[EKSEMPEL – må fylles inn] Kurstittel',
-    level: '[EKSEMPEL – må fylles inn]',
+    id: 'peiling-pa-seiling',
+    title: 'Peiling på seiling – sommerseilskole',
+    level: 'Barn, nybegynnere',
     description:
-      '[EKSEMPEL – må fylles inn] Beskrivelse av kurset, hvem det er for og hva man lærer.',
-    duration: '[EKSEMPEL – må fylles inn]',
-    price: '[EKSEMPEL – må fylles inn]',
-    example: true,
+      'Peiling på seiling er en sommerseilskole som bygger på et godt gjennomarbeidet program fra Norges Seilforbund. Den er først og fremst for nybegynnere, og i løpet av uken lærer barna å håndtere en Optimistjolle. Hver dag har sine egne mål, så kunnskapen om seiling og båtliv vokser gjennom uken. Etter en uke med Peiling på seiling er barnet godt rustet til å begynne på seilkurs til høsten.',
+    duration: 'Én uke om sommeren',
+    price: 'Mer info og påmelding kommer til våren',
   },
   {
     id: 'kjolbat-kurs',
