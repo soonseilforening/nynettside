@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import HomePage from '@/pages/HomePage';
 import ActivitiesPage from '@/pages/ActivitiesPage';
+import AnnualWheelPage from '@/pages/AnnualWheelPage';
 import CoursesPage from '@/pages/CoursesPage';
 import RentalPage from '@/pages/RentalPage';
 import RentalAcceptPage from '@/pages/RentalAcceptPage';
@@ -24,6 +25,7 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/aktiviteter" element={<ActivitiesPage />} />
+            <Route path="/aktiviteter/arshjul" element={<AnnualWheelPage />} />
             <Route path="/aktiviteter/seilkurs" element={<CoursesPage />} />
             <Route path="/utleielokale" element={<RentalPage />} />
             <Route path="/utleielokale/godta" element={<RentalAcceptPage />} />
