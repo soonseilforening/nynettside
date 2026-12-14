@@ -1,31 +1,11 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Newspaper } from 'lucide-react';
 import { siteConfig } from '@/siteConfig';
 import WeatherStrip from '@/components/WeatherStrip';
-import WebcamCard from '@/components/WebcamCard';
 
 const heroImg = '/hero-seiling.jpg';
 
-// Sann på skjermer fra Tailwinds lg-bredde (1024 px) og oppover.
-function useIsLargeScreen() {
-  const query = '(min-width: 1024px)';
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-  return matches;
-}
-
 export default function Hero() {
-  // På mobil og nettbrett vises webkameraet bare når man trykker på knappen i værstripa.
-  // På store skjermer står det alltid til venstre, der bildet bak ikke har tekst.
-  const [showWebcam, setShowWebcam] = useState(false);
-  const isLarge = useIsLargeScreen();
-
   return (
     <section id="hjem" className="relative min-h-[100svh] flex items-center overflow-hidden">
       {/* Background image with gradient overlay */}
@@ -46,16 +26,7 @@ export default function Hero() {
 
       {/* Værstripe rett under menyen */}
       <div className="absolute inset-x-0 top-16 sm:top-20 z-10">
-        <WeatherStrip webcamOpen={showWebcam} onToggleWebcam={() => setShowWebcam((v) => !v)} />
-
-        {/* Webkamera rett under værstripa */}
-        <div className="container-px mx-auto max-w-7xl mt-3">
-          {(isLarge || showWebcam) && (
-            <div className="w-full max-w-sm lg:w-72 xl:w-80">
-              <WebcamCard onClose={isLarge ? undefined : () => setShowWebcam(false)} />
-            </div>
-          )}
-        </div>
+        <WeatherStrip />
       </div>
 
       {/* Content */}

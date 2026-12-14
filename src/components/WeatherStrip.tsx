@@ -58,12 +58,7 @@ function describe(symbol: string | null): {
   return { text: '', icon: CloudSun };
 }
 
-type Props = {
-  webcamOpen?: boolean;
-  onToggleWebcam?: () => void;
-};
-
-export default function WeatherStrip({ webcamOpen, onToggleWebcam }: Props) {
+export default function WeatherStrip() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -118,17 +113,13 @@ export default function WeatherStrip({ webcamOpen, onToggleWebcam }: Props) {
         </div>
 
         <div className="flex items-center gap-4 text-xs">
-          {/* Bare på mobil og nettbrett. På store skjermer vises webkameraet alltid. */}
-          {onToggleWebcam && (
-            <button
-              type="button"
-              onClick={onToggleWebcam}
-              aria-expanded={webcamOpen}
-              className="lg:hidden inline-flex items-center gap-1 text-white/80 hover:text-white underline-offset-2 hover:underline"
-            >
-              <Camera className="h-3 w-3" /> Webkamera
-            </button>
-          )}
+          {/* Hopper ned til webkameraet nederst på forsiden */}
+          <a
+            href="#webkamera"
+            className="inline-flex items-center gap-1 text-white/80 hover:text-white underline-offset-2 hover:underline"
+          >
+            <Camera className="h-3 w-3" /> Webkamera
+          </a>
           <a
             href={externalLinks.weatherYr}
             target="_blank"

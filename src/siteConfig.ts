@@ -199,14 +199,8 @@ export type QuickLink = {
   href: string;
 };
 
+// Første boks i raden er webkameraet (WebcamCard), de tre andre er lenkene under.
 export const quickLinks: QuickLink[] = [
-  {
-    id: 'm2s',
-    label: 'Manage2Sail (Resultater)',
-    description: 'Se resultater, påmeldinger og starts-lister for regattaer.',
-    icon: 'Trophy',
-    href: externalLinks.manage2sail,
-  },
   {
     id: 'gjestebrygge',
     label: 'Gjestebrygge',
