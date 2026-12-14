@@ -11,6 +11,7 @@ import {
   Thermometer,
   Navigation,
   ExternalLink,
+  Camera,
 } from 'lucide-react';
 import { externalLinks } from '@/siteConfig';
 
@@ -57,7 +58,12 @@ function describe(symbol: string | null): {
   return { text: '', icon: CloudSun };
 }
 
-export default function WeatherStrip() {
+type Props = {
+  webcamOpen?: boolean;
+  onToggleWebcam?: () => void;
+};
+
+export default function WeatherStrip({ webcamOpen, onToggleWebcam }: Props) {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -112,6 +118,17 @@ export default function WeatherStrip() {
         </div>
 
         <div className="flex items-center gap-4 text-xs">
+          {/* Bare på mobil og nettbrett. På store skjermer vises webkameraet alltid. */}
+          {onToggleWebcam && (
+            <button
+              type="button"
+              onClick={onToggleWebcam}
+              aria-expanded={webcamOpen}
+              className="lg:hidden inline-flex items-center gap-1 text-white/80 hover:text-white underline-offset-2 hover:underline"
+            >
+              <Camera className="h-3 w-3" /> Webkamera
+            </button>
+          )}
           <a
             href={externalLinks.weatherYr}
             target="_blank"
