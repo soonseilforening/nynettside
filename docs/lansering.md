@@ -23,10 +23,14 @@ Ting som må gjøres når den nye nettsiden skal erstatte Wix-siden på soonseil
 
 Nettsiden lanseres samtidig som foreningen går over til Google Workspace, planlagt rundt årsskiftet 2026/2027.
 
-- Alle funksjonsadresser som står på nettsiden, må virke i Google Workspace før lansering: kontoret@, leder@, nestleder@, brygge@, bygning@, materiell@, sport@, kjolbaat@, ladies@, okonomi@, styremedlem1@, jolle@ og drake@soonsf.no. `jolle@` og `drake@` er nye.
+- Alle funksjonsadresser som står på nettsiden, må virke i Google Workspace før lansering: kontoret@, leder@, nestleder@, brygge@, hus@, materiell@, sport@, kjolbaat@, ladies@, okonomi@, styremedlem1@, jolle@ og drake@soonsf.no. `jolle@` og `drake@` er nye.
 - MX-pekeren for soonsf.no flyttes fra Office 365 til Google. Dette avtales på forhånd, fordi det påvirker all e-post til foreningen.
 - I Apps Script: sett skriptegenskapen `NETTSIDE_URL` til `https://soonseilforening.no` (lenken i kontrakt-e-posten), og kontroller at `TESTMODUS` er `av`.
 - I Apps Script (`apps-script/neptun-foresporsel.gs`): bytt `ADMIN_EPOST` fra kontoret@soonseilforening.no til kontoret@soonsf.no når den virker i Google.
+
+## Dokumenter som ligger hos Wix
+
+- Årsmøtedokumentene: ferdig 14.12.2026. Drive-mappen «08 Årsmøte Public» (eier kontoret@soonsf.no) er delt med lenke, og PDF-ene fra Wix (2022–2025) er flyttet dit. Se `docs/arsmotedokumenter.md`.
 
 ## Teknisk
 
@@ -35,4 +39,5 @@ Nettsiden lanseres samtidig som foreningen går over til Google Workspace, planl
 - `https://soonseilforening.netlify.app` er lagt inn som CORS-origin i Sanity (for testversjonen).
 - `https://www.soonseilforening.no` og `https://soonseilforening.no` er lagt inn som CORS-origin i Sanity.
 - Fjern CORS-jokertegnet for Bolt (`*.local-credentialless.webcontainer-api.io`) hvis Bolt ikke brukes lenger.
+- Etter at Wix er slått av: arkiver de to Apps Script-nettappene som ikke brukes («DoPost» og den eldre «DoPost»). Behold «doPost-script_1», som nettsiden bruker. Kontroller først i Utførelser at det ikke kommer kall til de andre.
 - Domenet flyttes fra Wix til Netlify (DNS). Dette kan ikke angres raskt, så det avtales på forhånd.

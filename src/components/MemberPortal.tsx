@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Trophy, Anchor, ClipboardList, FolderArchive, ArrowUpRight } from 'lucide-react';
 import { quickLinks, externalLinks } from '@/siteConfig';
+import WebcamCard from '@/components/WebcamCard';
 
 const iconMap = {
   Trophy,
@@ -16,6 +17,7 @@ export default function MemberPortal() {
         <h2 className="sr-only">Snarveier for medlemmer</h2>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <WebcamCard />
           {quickLinks.map((link) => {
             const Icon = iconMap[link.icon];
             const isExternal = link.href.startsWith('http');

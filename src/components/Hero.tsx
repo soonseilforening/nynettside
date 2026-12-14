@@ -77,7 +77,7 @@ export default function Hero() {
           >
             {[
               { value: '100+', label: 'år med seilglede' },
-              { value: '400', label: 'ca. medlemmer' },
+              { value: '300', label: 'ca. medlemmer' },
               { value: '1919', label: 'stiftet' },
             ].map((s) => (
               <div key={s.label} className="flex flex-col">

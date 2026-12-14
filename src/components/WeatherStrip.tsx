@@ -11,6 +11,7 @@ import {
   Thermometer,
   Navigation,
   ExternalLink,
+  Camera,
 } from 'lucide-react';
 import { externalLinks } from '@/siteConfig';
 
@@ -112,6 +113,13 @@ export default function WeatherStrip() {
         </div>
 
         <div className="flex items-center gap-4 text-xs">
+          {/* Hopper ned til webkameraet nederst på forsiden */}
+          <a
+            href="#webkamera"
+            className="inline-flex items-center gap-1 text-white/80 hover:text-white underline-offset-2 hover:underline"
+          >
+            <Camera className="h-3 w-3" /> Webkamera
+          </a>
           <a
             href={externalLinks.weatherYr}
             target="_blank"

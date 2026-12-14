@@ -93,9 +93,9 @@ Hver side har sin egen adresse (React Router). Filen `public/_redirects` sørger
 
 | Side | Adresse | Innhold |
 |---|---|---|
-| Hjem | `/` | Velkomst med værstripe øverst (MET/Yr, se `docs/integrasjoner/vaer.md`), siste nyheter (Sanity) og kommende aktiviteter (Rubic) |
+| Hjem | `/` | Velkomst med værstripe øverst (MET/Yr, se `docs/integrasjoner/vaer.md`), siste nyheter (Sanity), kommende aktiviteter (Rubic) og snarveier med webkamera fra brygga (se `docs/integrasjoner/webkamera.md`) |
 | Aktiviteter | `/aktiviteter` | Seilas, trening, dugnad og regattaer |
-| – Seilkurs | `/aktiviteter/seilkurs` | Kurs for barn og voksne, sommer-seilskole |
+| – Seilkurs | `/aktiviteter/seilkurs` | Kurs for barn og voksne, sommer-seilskole, og treningsavgift (`trainingFeeInfo` i `src/siteConfig.ts`) |
 | Utleielokale | `/utleielokale` | Lokalet Neptun: tekst, priser og bilder fra `content/tekster/utleielokale.md`. Bookingskjemaet kommer senere |
 | Gjestebrygge | `/gjestebrygge` | For gjester og faste bryggeplasser (`content/tekster/gjestebrygge.md`) |
 | Medlemskap | `/medlemskap` | Kontingent, innmelding og utmelding (tekst fra `content/tekster/medlemskap.md`) |
@@ -106,6 +106,7 @@ Hver side har sin egen adresse (React Router). Filen `public/_redirects` sørger
 | – Kjølbåt-Sport | `/om-oss/kjolbat-sport` | Gruppeside |
 | – Ladies Sailing | `/om-oss/ladies-sailing` | Gruppeside (navnet skal avklares med gruppeleder) |
 | – Drake | `/om-oss/drake` | Gruppeside |
+| – Årsmøtedokumenter | `/om-oss/arsmotedokumenter` | Lenke til delt Google Drive-mappe med én undermappe per årsmøte (`annualMeetingsFolderUrl` i `src/siteConfig.ts`, se `docs/arsmotedokumenter.md`) |
 
 Sider merket med «–» er undersider og vises som underpunkter i menyen. Adressene bruker bare ASCII-tegn (`kjolbat`, ikke `kjølbåt`).
 
@@ -186,3 +187,6 @@ Utleieskjemaet er beskrevet i `docs/utleie.md`.
 - Hvilket innhold skal flyttes fra dagens Wix-side til de nye sidene?
 - Skal medlemmene kunne logge inn på nettsiden, eller holder det med lenker til Rubic?
 - Når skal domenet flyttes til Netlify?
+
+### Påmeldingslenke på kurssiden
+Kursene ligger i `courses` i `src/siteConfig.ts`. Knappen «Meld deg på kurs» vises bare når kurset har `signupUrl` (lenken til påmeldingen i Rubic). Uten `signupUrl` vises ingen knapp. Legg inn lenken når påmeldingen åpner.

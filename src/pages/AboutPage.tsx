@@ -7,7 +7,7 @@ const iconMap = { Trophy, Anchor, ClipboardList, FolderArchive } as const;
 
 const stats = [
   { value: '1919', label: 'stiftet 18. februar', icon: Calendar },
-  { value: '400', label: 'ca. medlemmer', icon: Users },
+  { value: '300', label: 'ca. medlemmer', icon: Users },
   { value: '100+', label: 'år med seilglede', icon: Trophy },
 ];
 

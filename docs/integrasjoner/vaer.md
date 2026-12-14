@@ -11,7 +11,7 @@ Kostnad: gratis. Det trengs ingen API-nøkkel og ingen konto.
 
 ## Filer i koden
 - `netlify/functions/weather.mts` – serverfunksjon på adressen `/api/weather`. Henter varselet fra MET og sender bare de feltene stripa trenger.
-- `src/components/WeatherStrip.tsx` – selve stripa. Den brukes i `src/components/Hero.tsx`.
+- `src/components/WeatherStrip.tsx` – selve stripa. Den brukes i `src/components/Hero.tsx`. Lenken «Webkamera» i stripa er beskrevet i `docs/integrasjoner/webkamera.md`.
 - `src/siteConfig.ts` – lenkene til Yr og Windy (`externalLinks.weatherYr` og `weatherWindy`).
 
 ## Hvorfor vi bruker en Netlify-funksjon

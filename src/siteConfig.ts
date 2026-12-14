@@ -33,7 +33,10 @@ export const navLinks: NavLink[] = [
   {
     label: 'Aktiviteter',
     path: '/aktiviteter',
-    children: [{ label: 'Seilkurs', path: '/aktiviteter/seilkurs' }],
+    children: [
+      { label: 'Årshjul', path: '/aktiviteter/arshjul' },
+      { label: 'Seilkurs', path: '/aktiviteter/seilkurs' },
+    ],
   },
   { label: 'Utleielokale', path: '/utleielokale' },
   { label: 'Gjestebrygge', path: '/gjestebrygge' },
@@ -48,6 +51,7 @@ export const navLinks: NavLink[] = [
       { label: 'Kjølbåt-Sport', path: '/om-oss/kjolbat-sport' },
       { label: 'Ladies Sailing', path: '/om-oss/ladies-sailing' },
       { label: 'Drake', path: '/om-oss/drake' },
+      { label: 'Årsmøtedokumenter', path: '/om-oss/arsmotedokumenter' },
     ],
   },
 ];
@@ -177,7 +181,7 @@ export const boardIntro =
 export const boardMembers: BoardMember[] = [
   { role: 'Styreleder', name: 'Lars Even Nilssen', email: 'leder@soonsf.no', image: '/bilder/styret/styreleder.jpg' },
   { role: 'Nestleder', name: 'Ola Sillerud', email: 'nestleder@soonsf.no', image: '/bilder/styret/nestleder.jpg' },
-  { role: 'Styremedlem – Bygning', name: 'Dan Richard Isdahl-Engh', email: 'bygning@soonsf.no', image: '/bilder/styret/styremedlem-hus.jpg' },
+  { role: 'Styremedlem – Hus', name: 'Dan Richard Isdahl-Engh', email: 'hus@soonsf.no', image: '/bilder/styret/styremedlem-hus.jpg' },
   { role: 'Styremedlem – Brygge', name: 'Torgeir Moringen', email: 'brygge@soonsf.no', image: '/bilder/styret/styremedlem-brygge.jpg' },
   { role: 'Styremedlem – Materiell', name: 'Are Nodland', email: 'materiell@soonsf.no', image: '/bilder/styret/styremedlem-materiell.jpg' },
   { role: 'Styremedlem – Sportsbåt', name: 'Jonas Alexander Sørlie', email: 'sport@soonsf.no', image: '/bilder/styret/styremedlem-sportsbat.jpg' },
@@ -196,14 +200,8 @@ export type QuickLink = {
   href: string;
 };
 
+// Første boks i raden er webkameraet (WebcamCard), de tre andre er lenkene under.
 export const quickLinks: QuickLink[] = [
-  {
-    id: 'm2s',
-    label: 'Manage2Sail (Resultater)',
-    description: 'Se resultater, påmeldinger og starts-lister for regattaer.',
-    icon: 'Trophy',
-    href: externalLinks.manage2sail,
-  },
   {
     id: 'gjestebrygge',
     label: 'Gjestebrygge',
@@ -234,6 +232,8 @@ export type CourseItem = {
   description: string;
   duration: string;
   price: string;
+  // Påmeldingslenke (f.eks. Rubic). Knappen «Meld deg på kurs» vises bare når denne er satt.
+  signupUrl?: string;
   example?: boolean;
 };
 
@@ -465,7 +465,7 @@ export const guestBerthInfo: GuestBerthInfo = {
 export const aboutText = {
   paragraphs: [
     'Soon Seilforening er en frivillig ideell organisasjon. Foreningens formål er å drive idrett og fritidstilbud (seiling) for barn, ungdom og voksne. Soon Seilforening er organisert i Norges idrettsforbund og olympiske og paralympiske komité (NIF).',
-    'Soon Seilforening ble stiftet 18. februar 1919. Foreningens klubbhus var i mange år det kjente utestedet Klubben i Son. I 1986 ble det nybygde klubbhuset Neptun tatt i bruk, med tilhørende nybygd bryggeanlegg. Foreningen har i dag ca 400 medlemmer.',
+    'Soon Seilforening ble stiftet 18. februar 1919. Foreningens klubbhus var i mange år det kjente utestedet Klubben i Son. I 1986 ble det nybygde klubbhuset Neptun tatt i bruk, med tilhørende nybygd bryggeanlegg. Foreningen har i dag ca 300 medlemmer.',
     'Aktiviteter i foreningen spenner fra jolleseiling for barn, til havseiling med store seilbåter. Foreningen har arrangert og arrangerer jevnlig større arrangementer som Norgesmesterskap, Norgescuper og Hollænderen.',
     'Soon Seilforening har seilere på alle nivåer og foreningen er inndelt i ulike undergrupper. Soon Seilforening arrangerer egne nybegynnerkurs for barn og unge som har lyst til å begynne å seile og vi har seiltrening med instruktør for viderekommende og regattaseilere. Soon Seilforening har egen damesatsing med LadiesSailing hvor damer i alle aldre kommer sammen for å lære praktisk seiling og teori.',
     'Hver onsdag gjennom sesongen arrangeres foreningens egne onsdagsseilas for medlemmer med kjølbåt.',
@@ -503,3 +503,50 @@ export const membershipContent = {
   exitText:
     'Utmelding må skje skriftlig på e-post til kontoret@soonsf.no. Utmelding kan også skje direkte gjennom MinSide i Rubic.',
 };
+
+// Treningsavgift – hentet fra dagens side soonseilforening.no/treningsavgift-1 (26.11.2026).
+// Oppdateres hver sesong: endre tittel, tekst og priser under.
+export type FeeRow = { label: string; price: string };
+export type FeeGroup = { name: string; rows: FeeRow[] };
+
+export const trainingFeeInfo: { title: string; paragraphs: string[]; groups: FeeGroup[] } = {
+  title: 'Treningsavgift 2026',
+  paragraphs: [
+    'Treningsavgiften for høstsesongen blir denne gangen fakturert, og ikke betalt ved påmelding som i vår.',
+    'Gruppelederne oppdaterer medlemslistene for sine grupper i Rubic. Fakturaene sendes på e-post ut fra disse listene, og utsendelsen er i gang.',
+    'Treningsavgiften kommer i tillegg til medlemskontingenten. Spørsmål om faktura kan sendes til kontoret@soonsf.no.',
+  ],
+  groups: [
+    {
+      name: 'Jolle',
+      rows: [
+        { label: 'Nybegynner høst 2026/vår 2027 inkl. båtleie', price: 'kr 2 000' },
+        { label: 'Viderekommende høst 2026 inkl. båtleie', price: 'kr 1 350' },
+        { label: 'Viderekommende høst 2026 ekskl. båtleie', price: 'kr 600' },
+      ],
+    },
+    {
+      name: 'Sportsbåt',
+      rows: [
+        { label: 'J70 ungdom høst 2026', price: 'kr 600' },
+        { label: 'J70 voksen høst 2026', price: 'kr 1 700' },
+        { label: 'Trening J70 + tirsdagstrening Ladies', price: 'kr 2 300' },
+      ],
+    },
+    {
+      name: 'Ladies',
+      rows: [{ label: 'Tirsdagstrening høst 2026', price: 'kr 1 700' }],
+    },
+  ],
+};
+
+// Årsmøtedokumenter – vises på /om-oss/arsmotedokumenter.
+// Dokumentene ligger i en delt Google Drive-mappe med én undermappe per år
+// («Årsmøte 2025», «Årsmøte 2026» …). Nettsiden lenker bare til hovedmappen,
+// så nye dokumenter legges rett i Drive uten at koden må endres.
+// Mappen må være delt som «Alle som har linken kan se». Se docs/arsmotedokumenter.md.
+export const annualMeetingsIntro =
+  'Her finner du dokumentene til årsmøtene i Soon Seilforening. Sakspapirene legges ut i forkant av hvert årsmøte, og referatet legges ut etterpå.';
+
+// Lenken til hovedmappen i Google Drive. Tom streng = siden viser «kommer snart».
+export const annualMeetingsFolderUrl = 'https://drive.google.com/drive/folders/1SG6BYy1isaUoeGwXtS7CsK2XzrnkDFfU';
