@@ -93,7 +93,7 @@ Hver side har sin egen adresse (React Router). Filen `public/_redirects` sørger
 
 | Side | Adresse | Innhold |
 |---|---|---|
-| Hjem | `/` | Velkomst med værstripe øverst (MET/Yr, se `docs/integrasjoner/vaer.md`), siste nyheter (Sanity) , kommende aktiviteter (Rubic) og snarveier med webkamera fra brygga (se `docs/integrasjoner/webkamera.md`) |
+| Hjem | `/` | Velkomst med værstripe øverst (MET/Yr, se `docs/integrasjoner/vaer.md`), siste nyheter (Sanity), kommende aktiviteter (Rubic) og snarveier med webkamera fra brygga (se `docs/integrasjoner/webkamera.md`) |
 | Aktiviteter | `/aktiviteter` | Seilas, trening, dugnad og regattaer |
 | – Seilkurs | `/aktiviteter/seilkurs` | Kurs for barn og voksne, sommer-seilskole |
 | Utleielokale | `/utleielokale` | Lokalet Neptun: tekst, priser og bilder fra `content/tekster/utleielokale.md`. Bookingskjemaet kommer senere |
