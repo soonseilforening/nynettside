@@ -17,7 +17,7 @@ Alle e-postadresser er funksjonsadresser i Google Workspace.
 | Kontormedarbeider | Ketil Haugland | kontoret@soonsf.no | `kontormedarbeider.jpg` |
 | Styreleder | Lars Even Nilssen | leder@soonsf.no | `styreleder.jpg` |
 | Nestleder | Ola Sillerud | nestleder@soonsf.no | `nestleder.jpg` |
-| Styremedlem – Bygning | Dan Richard Isdahl-Engh | hus@soonsf.no | `styremedlem-hus.jpg` |
+| Styremedlem – Hus | Dan Richard Isdahl-Engh | hus@soonsf.no | `styremedlem-hus.jpg` |
 | Styremedlem – Brygge | Torgeir Moringen | brygge@soonsf.no | `styremedlem-brygge.jpg` |
 | Styremedlem – Materiell | Are Nodland | materiell@soonsf.no | `styremedlem-materiell.jpg` |
 | Styremedlem – Sportsbåt | Jonas Alexander Sørlie | sport@soonsf.no | `styremedlem-sportsbat.jpg` |

@@ -180,7 +180,7 @@ export const boardIntro =
 export const boardMembers: BoardMember[] = [
   { role: 'Styreleder', name: 'Lars Even Nilssen', email: 'leder@soonsf.no', image: '/bilder/styret/styreleder.jpg' },
   { role: 'Nestleder', name: 'Ola Sillerud', email: 'nestleder@soonsf.no', image: '/bilder/styret/nestleder.jpg' },
-  { role: 'Styremedlem – Bygning', name: 'Dan Richard Isdahl-Engh', email: 'hus@soonsf.no', image: '/bilder/styret/styremedlem-hus.jpg' },
+  { role: 'Styremedlem – Hus', name: 'Dan Richard Isdahl-Engh', email: 'hus@soonsf.no', image: '/bilder/styret/styremedlem-hus.jpg' },
   { role: 'Styremedlem – Brygge', name: 'Torgeir Moringen', email: 'brygge@soonsf.no', image: '/bilder/styret/styremedlem-brygge.jpg' },
   { role: 'Styremedlem – Materiell', name: 'Are Nodland', email: 'materiell@soonsf.no', image: '/bilder/styret/styremedlem-materiell.jpg' },
   { role: 'Styremedlem – Sportsbåt', name: 'Jonas Alexander Sørlie', email: 'sport@soonsf.no', image: '/bilder/styret/styremedlem-sportsbat.jpg' },
