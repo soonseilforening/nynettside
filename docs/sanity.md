@@ -1,6 +1,6 @@
 # Sanity – nyheter og årshjul
 
-Sist oppdatert: 14. desember 2026
+Sist oppdatert: 16. desember 2026
 
 ## Kort fortalt
 
@@ -17,6 +17,8 @@ Nyhetene og årshjulet skrives i **Sanity Studio**, og nettsiden henter dem derf
 ## Kostnad
 
 Gratisplanen: 0 kr, opptil 20 brukere og 10 000 dokumenter. Datasettene er offentlige, så **personopplysninger skal ikke ligge i Sanity**.
+
+Gratisplanen har bare rollene Administrator og Viewer. Skribentene får derfor rollen Administrator. Growth-planen (Editor-rolle, private datasett) koster USD 15 per bruker per måned og er valgt bort (16.12.2026). Prøveperioden på Growth går ut av seg selv, uten kostnad.
 
 ## Innholdstyper
 
@@ -153,4 +155,6 @@ Jokertegnet for Bolt lar alle forhåndsvisninger i Bolt lese innholdet. Det er g
 ### Brukere
 
 - Minst to administratorer fra styret.
-- Skribenter inviteres med rollen **Editor** under **Members** på sanity.io/manage.
+- Skribenter (gruppelederne m.fl.) inviteres med rollen **Administrator** under **Members** på sanity.io/manage, fordi gratisplanen ikke har Editor-rollen. De som bare skal lese, får **Viewer** (gratis, teller ikke som bruker).
+- Veiledning for skribentene: `docs/sanity-redaktorer.md`.
+- Ta sikkerhetskopi jevnlig (`npx sanity dataset export production` i `studio`), siden alle skribenter kan slette innhold.
