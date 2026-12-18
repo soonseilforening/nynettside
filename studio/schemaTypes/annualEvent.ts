@@ -1,7 +1,7 @@
 import {defineField, defineType} from 'sanity'
 
 // Aktivitet i årshjulet (/aktiviteter/arshjul). Se docs/sanity.md.
-// Bare de viktigste aktivitetene: regattaer, kurs, dugnader, årsmøte, åpne arrangementer.
+// Bare de viktigste aktivitetene: regattaer, kurs, treningssamlinger, dugnader, årsmøte, åpne arrangementer.
 // Ikke vanlige treninger. Datasettet er offentlig: ingen personopplysninger.
 
 export const EVENT_TYPES = [
@@ -9,6 +9,7 @@ export const EVENT_TYPES = [
   {title: 'Kurs', value: 'kurs'},
   {title: 'Dugnad', value: 'dugnad'},
   {title: 'Klubbkveld og sosialt', value: 'sosialt'},
+  {title: 'Treningssamling', value: 'treningssamling'},
   {title: 'Møte', value: 'mote'},
   {title: 'Annet', value: 'annet'},
 ]

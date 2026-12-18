@@ -45,7 +45,7 @@ Foreslåtte kategorier (fra dagens Wix-blogg): Styret, Jolle, Kjølbåt, Regatta
 
 ### Årshjul (`annualEvent`)
 
-Vises på `/aktiviteter/arshjul`. Bare de viktigste aktivitetene, også for folk som ikke er medlemmer: regattaer, kurs (f.eks. Peiling på seiling, kurs for voksne), dugnader, årsmøte og åpne arrangementer. **Ikke** vanlige treninger og ikke styremøter.
+Vises på `/aktiviteter/arshjul`. Bare de viktigste aktivitetene, også for folk som ikke er medlemmer: regattaer, kurs (f.eks. Peiling på seiling, kurs for voksne), treningssamlinger, dugnader, årsmøte og åpne arrangementer. **Ikke** vanlige ukentlige treninger og ikke styremøter. Treningssamlinger (samlinger over én eller flere dager) tas med.
 
 | Felt | Navn i Studio | Påkrevd | Forklaring |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Vises på `/aktiviteter/arshjul`. Bare de viktigste aktivitetene, også for folk
 | `startDate` | Dato (fra) | Ja | |
 | `endDate` | Dato (til) | Nei | Bare ved flere dager. Kan ikke være før fra-datoen |
 | `time` | Klokkeslett | Nei | Fritekst, f.eks. «kl. 10–15» |
-| `eventType` | Type | Ja | Regatta, Kurs, Dugnad, Klubbkveld og sosialt, Møte, Annet |
+| `eventType` | Type | Ja | Regatta, Kurs, Dugnad, Klubbkveld og sosialt, Treningssamling (fra 18.12.2026), Møte, Annet |
 | `group` | Gruppe | Ja | Alle, Jolle, Kjølbåt, Sportsbåt, Drake, Ladies Sailing. «Alle» vises uansett hvilken gruppe man filtrerer på |
 | `openToPublic` | Åpent for alle | Nei | Gir merket «Åpent for alle» |
 | `location` | Sted | Nei | |
