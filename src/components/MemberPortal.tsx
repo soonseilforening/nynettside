@@ -63,10 +63,10 @@ export default function MemberPortal() {
         <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl bg-navy-50 border border-navy-100 p-5 sm:p-6">
           <div>
             <h3 className="font-display text-lg font-700 text-navy-900">
-              Logg inn i Rubic frivilligportal
+              Logg inn i Rubic, vårt medlemssystem
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Påmelding til seilaser, vaktlister og dugnad – alt samlet på ett sted.
+              Se status på medlemskapet og hvilke grupper du hører til, og meld deg på interne aktiviteter.
             </p>
           </div>
           <a

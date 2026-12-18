@@ -9,7 +9,7 @@ export default function ActivitiesPage() {
       <PageHeader
         eyebrow="Aktiviteter"
         title="Seilas, trening, dugnad og regatta"
-        description="Her finner du oversikt over alle kommende aktiviteter i Soon Seilforening. Påmelding og vaktlister går via Rubic – vår frivilligportal."
+        description="Her finner du oversikt over alle kommende aktiviteter i Soon Seilforening. Påmelding går via Rubic, foreningens medlemssystem."
       />
       <div className="bg-white pt-10">
         <div className="container-px mx-auto max-w-7xl">

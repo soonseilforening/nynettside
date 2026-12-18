@@ -15,8 +15,8 @@ export default function Activities() {
             Kommende aktiviteter
           </h2>
           <p className="mt-2 text-slate-600">
-            Seilas, trening, dugnad og regatta. Påmelding og vaktlister går via Rubic – vår
-            frivilligportal.
+            Seilas, trening, dugnad og regatta. Påmelding går via Rubic, foreningens
+            medlemssystem.
           </p>
         </div>
 
