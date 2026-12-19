@@ -476,7 +476,7 @@ export const aboutText = {
 // Content from content/tekster/medlemskap.md
 export const membershipContent = {
   intro: [
-    'Som aktiv seiler eller leietaker hos oss er det en forutsetning at du er medlem. Som i alle idrettslag kreves det at man er medlem av foreningen for å kunne delta på treninger i regi av foreningen. Medlemsavgift til foreningen kommer i tillegg til treningsavgiften.',
+    'Som aktiv seiler hos oss er det en forutsetning at du er medlem. Som i alle idrettslag kreves det at man er medlem av foreningen for å kunne delta på treninger i regi av foreningen. Medlemsavgift til foreningen kommer i tillegg til treningsavgiften.',
     'Medlemskontingent blir fastsatt ved foregående års årsmøte. SSF benytter Rubic medlemssystem.',
   ],
   yearTitle: 'Årskontingent for 2026',

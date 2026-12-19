@@ -1,6 +1,6 @@
 # Medlemskap i Soon Seilforening
 
-Som aktiv seiler eller leietaker hos oss er det en forutsetning at du er medlem.
+Som aktiv seiler hos oss er det en forutsetning at du er medlem.
 Som i alle idrettslag kreves det at man er medlem av foreningen for å kunne delta på treninger i regi av foreningen.
 Medlemsavgift til foreningen kommer i tillegg til treningsavgiften.
 

@@ -9,7 +9,7 @@ export default function MembershipPage() {
       <PageHeader
         eyebrow="Medlemskap"
         title="Medlemskap i Soon Seilforening"
-        description="Som aktiv seiler eller leietaker hos oss er det en forutsetning at du er medlem."
+        description="Som aktiv seiler hos oss er det en forutsetning at du er medlem."
       />
 
       <section className="section-py bg-white">
