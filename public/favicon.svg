@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Vimpelen fra logoen, forenklet (uten tekst) så den er tydelig i liten størrelse -->
+  <rect width="64" height="64" rx="12" fill="#fff"/>
+  <path d="M5 13 61 32 5 51Z" fill="#2c4a86"/>
+  <ellipse cx="20" cy="32" rx="10" ry="6.5" fill="#fff"/>
+</svg>
