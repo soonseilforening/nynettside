@@ -1,1 +1,46 @@
+# Gamle adresser fra Wix-siden. Reglene leses ovenfra og ned, så de må stå over den siste linjen.
+# Adresser med æ, ø og å står i to varianter (vanlig og kodet), slik at begge virker.
+/post/*                                          /nyheter                     301
+/arkiv                                           /nyheter                     301
+/kontakt                                         /om-oss/styret               301
+/kopi-av-om-oss                                  /om-oss                      301
+/gamle-minner                                    /om-oss                      301
+/jubilemusskrift-soon-seilforening-1             /om-oss                      301
+/årsmøtedokumenter                               /om-oss/arsmotedokumenter    301
+/%C3%A5rsm%C3%B8tedokumenter                     /om-oss/arsmotedokumenter    301
+/bli-medlem                                      /medlemskap                  301
+/rubic                                           /medlemskap                  301
+/ssf-vimpel-og-klistremerke                      /medlemskap                  301
+/brygge-gjestehavn                               /gjestebrygge                301
+/gjest                                           /gjestebrygge                301
+/utleie-ny                                       /utleielokale                301
+/kopi-av-utleie-ny                               /utleielokale                301
+/inquiry-services-page                           /utleielokale                301
+/blank/aarshjul                                  /aktiviteter/arshjul         301
+/blank/årshjul-old                               /aktiviteter/arshjul         301
+/blank/%C3%A5rshjul-old                          /aktiviteter/arshjul         301
+/blank/aktiviteterrubic                          /aktiviteter                 301
+/blank                                           /aktiviteter                 301
+/sooningen                                       /aktiviteter                 301
+/treningsavgift-1                                /aktiviteter/seilkurs        301
+/jollegruppen                                    /om-oss/jolle                301
+/kopi-av-jollegruppen                            /om-oss/jolle                301
+/nybegynner-optimist                             /om-oss/jolle                301
+/laser-4-7                                       /om-oss/jolle                301
+/dm-optimis                                      /om-oss/jolle                301
+/dm-feva                                         /om-oss/jolle                301
+/trener-i-soon-sf                                /om-oss/jolle                301
+/informasjon-til-foresatte                       /om-oss/jolle                301
+/sikkerhet                                       /om-oss/jolle                301
+/klær-og-utstyr                                  /om-oss/jolle                301
+/kl%C3%A6r-og-utstyr                             /om-oss/jolle                301
+/ladiessailing                                   /om-oss/ladies-sailing       301
+/j-70                                            /om-oss/kjolbat-sport        301
+/tur-og-hav                                      /om-oss/kjolbat-sport        301
+/webcam                                          /                            301
+/værstasjon                                      /                            301
+/v%C3%A6rstasjon                                 /                            301
+/bilder                                          /                            301
+
+# Alle andre adresser håndteres av React Router. Må stå sist.
 /*    /index.html   200

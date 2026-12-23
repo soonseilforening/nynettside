@@ -159,7 +159,7 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 6. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Avvisning
-Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi utleiesiden krever innlogging fram til lansering. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
+Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi den nye siden ikke er lansert ennå. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
 
 - Teksten står i `behandleAvvisninger` i skriptet og kan endres der.
 - Rader uten e-postadresse og foreningsarrangementer får ingen e-post. Z blir «Ingen e-post».
@@ -301,7 +301,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 11. Sett skriptegenskapen `TESTMODUS` = `av`. Send en ny test fra Wix. Nå skal kontoret få e-posten. Slett testradene.
 12. Har du satt rader til **Avvist** før byttet, og de skal ha avvisningsbrev: tøm kolonne Z på de radene og velg **Neptun → Behandle avbestillinger og avvisninger**.
 
-**Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
+**Merknad om kontrakter før lansering.** Den nye siden er ikke lansert ennå, og lenken i e-posten ville gått til testadressen på netlify.app. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
 
 **Etterpå:** La testkopien stå, og bruk den til senere tester. `APPS_SCRIPT_URL` og `APPS_SCRIPT_SECRET` for *Deploy Previews* kan stå som de er. Får «Neste publisering» et nytt nummer, må `NETTSIDE_URL` i testkopien oppdateres.
 
