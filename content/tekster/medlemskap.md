@@ -8,12 +8,12 @@ Medlemskontingent blir fastsatt ved foregående års årsmøte.
 
 SSF benytter Rubic medlemssystem.
 
-## Årskontingent for 2026
+## Årskontingent for 2027
 
-- Familiemedlemskap: kr 1000,- for hele familien
-- Enkeltmedlem junior: kr 570,- (0–20 år)
-- Enkeltmedlem senior: kr 800,-
-- Studentmedlemskap: kr 570,- (21–25 år. Studentbevis må kunne fremvises – ta kontakt med kontoret hvis du ønsker studentmedlemskap)
+- Familiemedlemskap: kr 1100,- for hele familien
+- Enkeltmedlem junior: kr 620,- (0–20 år)
+- Enkeltmedlem senior: kr 880,-
+- Studentmedlemskap: kr 620,- (21–25 år. Studentbevis må kunne fremvises – ta kontakt med kontoret hvis du ønsker studentmedlemskap)
 
 Det aller triveligste er å la hele familien være en del av fellesskapet. Kontingenten er den samme, uansett antall familiemedlemmer. Obs: gjelder familiemedlemmer i rett opp- og nedadstigende retning.
 

@@ -57,7 +57,7 @@ Kjøkkenet er utstyrt med en stekeovn med induksjonsplate og en industrioppvaskm
 
 Vi leier ikke ut til grupper der alderen på deltakerne generelt er under 25 år (unntatt barnedåp og konfirmasjoner).
 
-## Priser dagsleie 2026
+## Priser dagsleie 2027
 
 | Leie | Pris |
 |---|---|
