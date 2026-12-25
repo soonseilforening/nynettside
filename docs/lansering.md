@@ -10,7 +10,7 @@ Sist oppdatert: 25. desember 2026
 - [ ] Apps Script: `NETTSIDE_URL`, `TESTMODUS` og `ADMIN_EPOST` (se «E-post»).
 - [ ] Teste e-post til og fra kontoret@soonseilforening.no og de nye adressene på nettsiden.
 - [ ] Slette den ødelagte SPF-oppføringen i Wix (se «DNS»).
-- [ ] Oppdatere priser og kontingent for 2027.
+- [ ] Oppdatere årskontingenten for 2027. (Utleieprisene er uendret, og årstallet er rettet 25.12.2026.)
 - [ ] Flytte DNS ut av Wix **før** Wix-abonnementet sies opp.
 
 Ting som må gjøres når den nye nettsiden skal erstatte Wix-siden på soonseilforening.no. Spør alltid styret/ansvarlig før DNS endres.

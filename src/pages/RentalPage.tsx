@@ -149,7 +149,7 @@ export default function RentalPage() {
       {/* Prices */}
       <section className="section-py bg-slate-50">
         <div className="container-px mx-auto max-w-3xl">
-          <h2 className="font-display text-2xl font-700 text-slate-900">Priser dagsleie 2026</h2>
+          <h2 className="font-display text-2xl font-700 text-slate-900">Priser dagsleie 2027</h2>
           <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
             <table className="w-full text-sm">
               <thead>

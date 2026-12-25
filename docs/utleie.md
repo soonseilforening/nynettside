@@ -32,7 +32,7 @@ Reglene ligger i `src/lib/rental.ts` og brukes både av skjemaet og av funksjone
 
 Medlemmer får 1 000 kr rabatt ved privat arrangement. Halv dag skiller ikke mellom formiddag og ettermiddag, og det leies ikke ut to halve dager samme dato.
 
-**Endre priser:** oppdater både `priceNok` i `src/lib/rental.ts` og `priceRows` i `src/siteConfig.ts` (prislisten på siden).
+**Endre priser:** oppdater både `priceNok` i `src/lib/rental.ts` og `priceRows` i `src/siteConfig.ts` (prislisten på siden). Nytt år: endre også årstallet i overskriften «Priser dagsleie» i `src/pages/RentalPage.tsx`. Prisene for 2027 er de samme som for 2026 (bekreftet 25.12.2026).
 
 ## Regnearket «Neptun forespørsel»
 Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
