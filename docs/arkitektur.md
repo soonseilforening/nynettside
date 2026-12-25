@@ -1,6 +1,6 @@
 # Arkitektur – nettsiden til Soon Seilforening
 
-Sist oppdatert: 23. november 2026 (kveld)
+Sist oppdatert: 23. desember 2026
 
 ## Kort fortalt
 
@@ -53,8 +53,8 @@ flowchart TB
 |---|---|
 | Bolt.new | Bygde første versjon av nettsiden (avsluttet 23.11.2026). Videre endringer gjøres av Claude direkte i GitHub |
 | GitHub | Eneste sted koden ligger. Organisasjonen `soonseilforening` eier repoet `nynettside`, som er offentlig. Endringer gjøres i egne grener og slås sammen via pull request |
-| Netlify | Bygger og publiserer nettsiden automatisk ved hver commit til `main`. Prosjekt `soonseilforening` → https://soonseilforening.netlify.app. Innstillinger i `netlify.toml`, miljøvariabler i Netlify. Eies av kontoret@soonsf.no (Personal-plan, 9 USD/mnd, fra desember 2026) |
-| soonseilforening.no | Domenet pekes til Netlify først ved lansering. Wix-siden er i drift fram til da |
+| Netlify | Bygger og publiserer nettsiden automatisk ved hver commit til `main`. Prosjekt `soonseilforening` → https://soonseilforening.netlify.app. Innstillinger i `netlify.toml`, miljøvariabler i Netlify. Eies av kontoret@soonsf.no (Personal-plan, 15 USD/mnd slik det faktureres, fra 14.12.2026) |
+| soonseilforening.no | Domenet pekes til Netlify først ved lansering. Wix-siden er i drift fram til da. DNS styres hos Wix, også etter lansering (se `docs/lansering.md`) |
 
 ### Arbeidsflyt: `utvikling` og `main`
 

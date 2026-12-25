@@ -38,6 +38,7 @@
  *  PRAKTISK_INFO_ID    ID-en til «Neptun praktisk info.pdf» i Google Disk. Sendes som vedlegg sammen med kontrakten.
  *  UTLEIER_NAVN        Navnet som står som utleier i kontrakten.
  *  UTLEIEANSVARLIG_NAVN Navnet i signaturen i e-postene til kunden. Mangler den, står bare «Utleieansvarlig».
+ *  LOGO_ID             ID-en til logoen (bildefil) i Google Disk. Vises øverst i e-postene til kunden. Valgfri.
  *  NETTSIDE_URL        Adressen til nettsiden, uten / til slutt (lenken kunden godtar kontrakten på).
  *  FAKTURA_MAPPE_ID    Mappen «Faktura Neptun» i Google Disk. Mangler den, letes det etter en mappe med det navnet.
  *  FAKTURA_EPOST       Får beskjed når et fakturagrunnlag er laget (f.eks. okonomi@soonsf.no). Valgfri.
@@ -119,8 +120,43 @@ function iTestmodus() {
   return v !== 'av';
 }
 
+/* ---------- Logo i e-post til kunden ----------
+ * E-poster til kunden får logoen øverst. Logoen ligger i Google Disk (skriptegenskapen LOGO_ID)
+ * og legges inn i selve e-posten (inline-bilde), så den vises uten at mottakeren må «vise bilder».
+ * Teksten sendes også som ren tekst, for e-postprogrammer som ikke viser HTML.
+ * Mangler LOGO_ID, eller kan filen ikke leses, sendes e-posten som ren tekst slik som før.
+ */
+function hentLogo() {
+  var id = String(PropertiesService.getScriptProperties().getProperty('LOGO_ID') || '').trim();
+  if (!id) return null;
+  try {
+    return DriveApp.getFileById(id).getBlob().setName('logo.jpg');
+  } catch (feil) {
+    Logger.log('Fant ikke logoen (LOGO_ID). E-posten sendes uten logo. ' + feil);
+    return null;
+  }
+}
+
+function tekstTilHtml(tekst) {
+  var html = String(tekst)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')
+    .replace(/\n/g, '<br>');
+  return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;">' +
+    '<p style="margin:0 0 20px 0;"><img src="cid:logo" alt="Soon Seilforening" width="180" ' +
+    'style="display:block;width:180px;height:auto;border:0;"></p>' +
+    html + '</div>';
+}
+
+function leggTilLogo(ekstra, tekst) {
+  var logo = hentLogo();
+  if (!logo) return ekstra;
+  return Object.assign({}, ekstra, { htmlBody: tekstTilHtml(tekst), inlineImages: { logo: logo } });
+}
+
 function sendEpost(til, tittel, tekst, kunde, vedlegg) {
   var ekstra = vedlegg ? { attachments: vedlegg } : {};
+  if (kunde) ekstra = leggTilLogo(ekstra, tekst);
   if (iTestmodus()) {
     var testEpost = PropertiesService.getScriptProperties().getProperty('TEST_EPOST');
     var testTittel = '[TEST – skulle gått til ' + til + '] ' + tittel;

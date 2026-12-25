@@ -63,7 +63,7 @@ export default function Navbar() {
             <img
               src="/logo_ssf_soon_seilforening.jpg"
               alt={siteConfig.name}
-              className="h-9 sm:h-11 w-auto rounded-lg object-contain ring-1 ring-slate-200 group-hover:ring-[#0C1C8C]/40 group-hover:scale-[1.02] transition-all duration-200 bg-white"
+              className="h-11 sm:h-14 w-auto p-1 sm:p-1.5 object-contain ring-1 ring-slate-200 group-hover:ring-[#0C1C8C]/40 group-hover:scale-[1.02] transition-all duration-200 bg-white"
             />
           </Link>
 

@@ -159,12 +159,26 @@ Endres vilkårene: oppdater kopien i repoet, og bytt malen i Google Disk (eller 
 6. Lim inn skriptet, lagre, og implementer som ny versjon. Første gang du velger **Send kontrakt**, ber Google om tilgang til Disk og Dokumenter. Godkjenn den.
 
 ## Avvisning
-Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi utleiesiden krever innlogging fram til lansering. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
+Brukes når en forespørsel ikke kan innfris, for eksempel fordi datoen er satt av til et av foreningens egne arrangementer. Sett status **Avvist**. Kunden får da en høflig e-post om at lokalet ikke er ledig den datoen, og et tilbud om hjelp til å finne en annen dato. E-posten har ingen lenke til nettsiden, fordi den nye siden ikke er lansert ennå. Lenken kan legges inn igjen etter lansering. Overlapper datoen et foreningsarrangement (kolonne S), står det at datoen er tatt i bruk av foreningen. Ellers står det at datoen allerede er reservert. Kolonne Z får dagens dato, og raden får ikke e-post igjen.
 
 - Teksten står i `behandleAvvisninger` i skriptet og kan endres der.
 - Rader uten e-postadresse og foreningsarrangementer får ingen e-post. Z blir «Ingen e-post».
 - Vil du sende avvisningen på nytt, tømmer du Z.
 - Rader som hadde status Avvist **før** det nye skriptet ble tatt i bruk, merkes «Før nytt system» i Z og får ingen e-post. Skal de ha brev, tømmer du Z etter at testmodus er slått av (se sjekklisten).
+
+## Logo i e-postene
+Alle e-poster til kunden har logoen øverst. E-poster til admin har den ikke.
+
+- Logoen legges inn i selve e-posten (inline-bilde). Da vises den med en gang, også i Gmail og Outlook, uten at mottakeren må klikke «Vis bilder». Den er ikke avhengig av at nettsiden er publisert.
+- E-posten sendes både som HTML (med logo) og som ren tekst, for e-postprogrammer som ikke viser HTML. Teksten skrives fortsatt som vanlig tekst i skriptet. Lenker blir klikkbare av seg selv.
+- Logofilen ligger i Google Disk, og skriptegenskapen `LOGO_ID` peker på den. Mangler `LOGO_ID`, eller finner skriptet ikke filen, sendes e-posten uten logo, slik som før. Ingenting stopper.
+
+**Oppsett:**
+1. Last opp `public/logo_ssf_soon_seilforening.jpg` fra repoet til Google Disk med kontoret@soonsf.no, for eksempel i mappen «NEPTUN».
+2. Kopier ID-en fra adressen til filen (mellom `/d/` og `/view`). Det skal være ID-en til **filen**, ikke mappen.
+3. Legg den inn som skriptegenskapen `LOGO_ID` (*Prosjektinnstillinger* → *Skriptegenskaper*).
+
+Skal logoen byttes, laster du opp en ny versjon av samme fil (*Administrer versjoner* → *Last opp ny versjon*), så beholdes ID-en. Bruk en liten fil (under ca. 100 kB, rundt 300–600 px bred).
 
 ## Fakturagrunnlag
 Foreningen har ingen integrasjon mot Unimicro. En integrasjon koster penger og må godkjennes først. Inntil videre lager skriptet et fakturagrunnlag som PDF i mappen **«Faktura Neptun»** i Google Disk, og økonomiansvarlig lager fakturaen i Unimicro for hånd.
@@ -270,6 +284,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 - `UTLEIEKALENDER_ID`: kalenderen som skal brukes. Anbefaling: lag en **ny** kalender («Neptun utleie»). Skriver Wix fortsatt til den gamle utleiekalenderen, blir det doble hendelser hvis begge bruker samme kalender.
 - `KONTRAKTSMAL_ID`, `KONTRAKT_MAPPE_ID`, `PRAKTISK_INFO_ID`, `UTLEIER_NAVN`
 - `UTLEIEANSVARLIG_NAVN`: navnet i signaturen i alle e-poster til kunden («Vennlig hilsen / [navn] / Utleieansvarlig / Soon Seilforening»). Byttes når utleieansvarlig byttes.
+- `LOGO_ID`: ID-en til logoen i Google Disk (se «Logo i e-postene»). Valgfri.
 - `NETTSIDE_URL`: `https://soonseilforening.netlify.app` (se merknaden under)
 - `FAKTURA_EPOST`: valgfri, f.eks. økonomiansvarlig
 - `SHEET_ID` skal **ikke** settes i det ekte arket.
@@ -286,7 +301,7 @@ Testen i kopien ble godkjent 11.12.2026. Gjør punktene i rekkefølge, helst på
 11. Sett skriptegenskapen `TESTMODUS` = `av`. Send en ny test fra Wix. Nå skal kontoret få e-posten. Slett testradene.
 12. Har du satt rader til **Avvist** før byttet, og de skal ha avvisningsbrev: tøm kolonne Z på de radene og velg **Neptun → Behandle avbestillinger og avvisninger**.
 
-**Merknad om kontrakter før lansering.** Produksjonssiden på Netlify krever innlogging i Netlify fram til lansering, så kunder kan ikke åpne godkjenningslenken der. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
+**Merknad om kontrakter før lansering.** Den nye siden er ikke lansert ennå, og lenken i e-posten ville gått til testadressen på netlify.app. Bruk **Kontrakt uten lenke, svar på e-post** fram til siden er åpen for alle, ikke «Send kontrakt». Fakturagrunnlag lages bare for rader med status Signert, så det skjer heller ikke før kontraktene sendes fra skriptet.
 
 **Etterpå:** La testkopien stå, og bruk den til senere tester. `APPS_SCRIPT_URL` og `APPS_SCRIPT_SECRET` for *Deploy Previews* kan stå som de er. Får «Neste publisering» et nytt nummer, må `NETTSIDE_URL` i testkopien oppdateres.
 

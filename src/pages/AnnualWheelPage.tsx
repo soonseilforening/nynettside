@@ -19,6 +19,7 @@ const TYPES: Record<string, { label: string; color: string }> = {
   kurs: { label: 'Kurs', color: 'bg-green-100 text-green-800 ring-green-200' },
   dugnad: { label: 'Dugnad', color: 'bg-amber-100 text-amber-800 ring-amber-200' },
   sosialt: { label: 'Klubbkveld og sosialt', color: 'bg-pink-100 text-pink-800 ring-pink-200' },
+  treningssamling: { label: 'Treningssamling', color: 'bg-violet-100 text-violet-800 ring-violet-200' },
   mote: { label: 'Møte', color: 'bg-slate-200 text-slate-700 ring-slate-300' },
   annet: { label: 'Annet', color: 'bg-slate-100 text-slate-700 ring-slate-200' },
 };

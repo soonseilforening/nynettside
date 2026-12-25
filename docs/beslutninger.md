@@ -4,6 +4,8 @@ Her føres alle beslutninger om nettsiden og de digitale løsningene, med nyeste
 
 | Dato | Beslutning | Begrunnelse |
 |---|---|---|
+| 2026-12-23 | Nettsiden lanseres først når e-posten for soonsf.no er flyttet til Google | Adressene på nettsiden må virke når siden åpnes for alle |
+| 2026-12-14 | Netlify oppgradert til Personal-plan. Prisen er 15 USD/mnd slik det faktureres, ikke 9 USD som planlagt 2026-12-02. Ekstra credits kan kjøpes (500 credits for 5 USD) | Credits på gratisplanen var brukt opp, og ekstra credits kan bare kjøpes på betalt plan. Kostnaden må med i foreningens budsjett |
 | 2026-12-14 | Årsmøtedokumentene legges i en delt Google Drive-mappe med én undermappe per år, og siden Årsmøtedokumenter lenker bare til hovedmappen. Erstatter listen med PDF-lenker per år i koden | Styret kan legge ut nye dokumenter selv, uten å endre koden. Dokumentene er ikke avhengige av Wix |
 | 2026-12-14 | Årshjulet legges i Sanity (dokumenttypen «Årshjul») i stedet for å hentes fra Google Sheet. Det viser bare de viktigste aktivitetene (regatta, kurs, dugnad, årsmøte, åpne arrangementer), ikke treninger og styremøter. Startet med en engangsimport av foreningens arrangementer for 2027 fra utleiearket | Årshjulet skal også nå folk utenfor klubben. Ett verktøy for innhold, skjema som hindrer feil, og regnearket lå på en privat konto |
 | 2026-12-11 | Skjemaet tar imot forespørsler for 2028 også, men skriptet setter dem automatisk på venteliste med e-post om at booking for 2028 åpner i desember 2027 (`VENTELISTE_ETTER` / `OPEN_BOOKING_UNTIL`). Erstatter grensen ved 31.12.2027 i skjemaet | Kunder kan melde interesse tidlig, uten at datoer for neste år deles ut før foreningens arrangementer er satt opp |

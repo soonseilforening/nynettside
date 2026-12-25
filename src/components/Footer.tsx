@@ -23,7 +23,7 @@ export default function Footer() {
               <img
                 src="/logo_ssf_soon_seilforening.jpg"
                 alt={`${siteConfig.name} logo`}
-                className="h-12 w-12 rounded-xl object-cover ring-1 ring-white/20"
+                className="h-14 w-auto shrink-0 bg-white p-1.5 object-contain"
               />
               <span className="font-display text-lg font-600">{siteConfig.name}</span>
             </div>
