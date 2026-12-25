@@ -32,7 +32,15 @@ Reglene ligger i `src/lib/rental.ts` og brukes både av skjemaet og av funksjone
 
 Medlemmer får 1 000 kr rabatt ved privat arrangement. Halv dag skiller ikke mellom formiddag og ettermiddag, og det leies ikke ut to halve dager samme dato.
 
-**Endre priser:** oppdater både `priceNok` i `src/lib/rental.ts` og `priceRows` i `src/siteConfig.ts` (prislisten på siden). Nytt år: endre også årstallet i overskriften «Priser dagsleie» i `src/pages/RentalPage.tsx`. Prisene for 2027 er de samme som for 2026 (bekreftet 25.12.2026).
+**Endre priser:** Prisene står tre steder, og alle må endres samtidig. Ellers kan kunden se én pris på nettsiden og få en annen i kontrakten.
+
+1. `src/siteConfig.ts`, `priceRows`: pristabellen på utleiesiden.
+2. `src/lib/rental.ts`, `priceNok`: prisen i skjemaet når kunden velger leietype.
+3. `apps-script/neptun-foresporsel.gs`, prislisten øverst i skriptet: standardprisen i regnearket og kontrakten. Må også limes inn i Apps Script og lagres som **Ny versjon**.
+
+Nytt år: endre også årstallet i overskriften «Priser dagsleie» i `src/pages/RentalPage.tsx`. Oppdater tabellen over og `content/tekster/utleielokale.md`. Øvrig tekst på utleiesiden står i `venueInfo` i `src/siteConfig.ts`.
+
+Prisene for 2027 er de samme som for 2026 (bekreftet 25.12.2026). De kan bli endret etter årsmøtet 2027.
 
 ## Regnearket «Neptun forespørsel»
 Eies av kontoret@soonsf.no. Kolonner i «Ark 1»:
